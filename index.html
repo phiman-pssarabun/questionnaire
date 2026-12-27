@@ -270,13 +270,8 @@
       </div>
     </div>
 
-    <!-- แท็บสำหรับเจ้าหน้าที่ (ซ่อนอยู่จนกว่าจะกรอกรหัสผ่านถูกต้อง) -->
+    <!-- แท็บสำหรับเจ้าหน้าที่ (มีเฉพาะ สรุป และ คำตอบรายบุคคล) -->
     <ul class="nav nav-pills gap-2 mb-4 d-none" id="staffTabs" role="tablist">
-      <li class="nav-item">
-        <button class="nav-link px-4" id="tab-survey-btn" data-bs-toggle="pill" data-bs-target="#pane-survey" type="button">
-          หน้าแบบสอบถาม
-        </button>
-      </li>
       <li class="nav-item">
         <button class="nav-link active px-4" id="tab-summary-btn" data-bs-toggle="pill" data-bs-target="#pane-summary" type="button" onclick="loadSummary()">
           สรุปการตอบแบบสอบถาม
@@ -603,8 +598,14 @@
       document.getElementById('lockReportBtn').classList.add('d-none');
       document.getElementById('openReportBtn').classList.remove('d-none');
       document.getElementById('staffTabs').classList.add('d-none');
-      const surveyTab = new bootstrap.Tab(document.getElementById('tab-survey-btn'));
-      surveyTab.show();
+
+      document.querySelectorAll('#staffTabs .nav-link').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-summary-btn').classList.add('active');
+
+      document.querySelectorAll('.tab-content .tab-pane').forEach(pane => {
+        pane.classList.remove('show', 'active');
+      });
+      document.getElementById('pane-survey').classList.add('show', 'active');
     }
 
     function renderRadios(containerId, name, items, colClass, isRequired, valueMapper) {
@@ -740,6 +741,13 @@
         .map(k => [k, Number(map[k] || 0)]);
     }
 
+    function shortenPlanHeader(label) {
+      return String(label || '')
+        .replace(/^พิมานพิทยาสรรค์\s+/u, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function renderAllNextPlanTable(byNextPlan, total) {
       const container = document.getElementById('allNextPlanTable');
       const entries = buildEntries(byNextPlan, NEXT_PLANS_ORDER);
@@ -840,7 +848,7 @@
           <thead class="table-light">
             <tr>
               <th>ห้องเรียน</th>
-              ${cols.map(c => `<th class="text-center">${escapeHtml(c)}</th>`).join('')}
+              ${cols.map(c => `<th class="text-center" title="${escapeAttr(c)}">${escapeHtml(shortenPlanHeader(c))}</th>`).join('')}
               <th class="text-center">รวม</th>
             </tr>
           </thead>
