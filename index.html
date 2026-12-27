@@ -250,7 +250,6 @@
       width: 100%;
     }
 
-    /* ตารางไขว้: บีบให้แสดงครบและจัดกึ่งกลางคอลัมน์ชั้นเรียน */
     .crosstab-table {
       width: 100%;
       table-layout: fixed;
@@ -364,9 +363,22 @@
         width: 42px;
         text-align: center;
       }
-      .chart-box-bar { height: 190px !important; }
-      .chart-box-doughnut { height: 190px !important; }
-      .chart-box-h { height: 220px !important; }
+      .chart-box-bar,
+      .chart-box-doughnut,
+      .chart-box-h {
+        height: 185px !important;
+        max-height: 185px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 10px !important;
+      }
+      .chart-box-bar canvas,
+      .chart-box-doughnut canvas,
+      .chart-box-h canvas {
+        width: 100% !important;
+        height: 100% !important;
+        max-height: 185px !important;
+      }
     }
   </style>
 </head>
@@ -664,7 +676,7 @@
 
     const CLASSROOMS = ['ม.3/1','ม.3/2','ม.3/3','ม.3/4','ม.3/5','ม.3/6','ม.3/7','ม.3/8','ม.3/9'];
     const DOMICILES = ['เมืองสตูล','ควนโดน','ควนกาหลง','ท่าแพ','ละงู','ทุ่งหว้า','มะนัง','นอกจังหวัดสตูล'];
-        const NEXT_PLANS_LABELS = [
+    const NEXT_PLANS_LABELS = [
       'ไม่เรียนต่อ, ออกทำงาน',
       'เรียนต่อที่อื่น',
       'พิมานพิทยาสรรค์  แผนการเรียนวิทย์ – คณิต',
@@ -1204,6 +1216,18 @@
       }[c]));
     }
     function escapeAttr(s) { return escapeHtml(s); }
+
+    window.addEventListener('beforeprint', () => {
+      Object.values(charts).forEach(ch => {
+        if (ch && typeof ch.resize === 'function') ch.resize();
+      });
+    });
+
+    window.addEventListener('afterprint', () => {
+      Object.values(charts).forEach(ch => {
+        if (ch && typeof ch.resize === 'function') ch.resize();
+      });
+    });
   </script>
 </body>
 </html>
