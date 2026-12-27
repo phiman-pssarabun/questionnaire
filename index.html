@@ -10,11 +10,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --primary: #6b1d28;
-      --primary-dark: #461119;
-      --accent: #475569;
-      --bg-soft: #f4f3f4;
-      --border-soft: #e2dfe1;
+      --primary: #8f3542;
+      --primary-dark: #69222c;
+      --accent: #64748b;
+      --bg-soft: #f7f6f7;
+      --border-soft: #e6e2e4;
     }
 
     *, *::before, *::after {
@@ -61,7 +61,7 @@
       color: #fff;
     }
     .nav-pills .nav-link {
-      color: var(--accent);
+      color: #475569;
       background: #fff;
       border: 1px solid var(--border-soft);
     }
@@ -75,10 +75,10 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 58%, var(--accent) 100%);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 56%, var(--accent) 100%);
       color: #fff;
       border-radius: clamp(14px, 2.5vw, 20px);
-      border-top: 7px solid #2d0b10;
+      border-top: 7px solid #4d1820;
       padding: clamp(1.15rem, 3.5vw, 2.35rem);
     }
 
@@ -117,7 +117,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     }
 
     .school-logo-img {
@@ -175,12 +175,12 @@
       border: 1px solid var(--border-soft);
       border-radius: clamp(12px, 2vw, 18px);
       background: #fff;
-      box-shadow: 0 6px 20px rgba(31, 41, 55, 0.05);
+      box-shadow: 0 6px 20px rgba(31, 41, 55, 0.04);
       min-width: 0;
     }
 
     .q-block {
-      background: #faf9fa;
+      background: #fcfbfc;
       border: 1px solid var(--border-soft);
       border-radius: 14px;
       padding: clamp(0.9rem, 2.4vw, 1.35rem);
@@ -203,12 +203,12 @@
 
     .option-tile:hover {
       border-color: var(--primary);
-      background: #fdf6f7;
+      background: #fdf7f8;
     }
 
     .option-tile:has(.form-check-input:checked) {
       border-color: var(--primary);
-      background: #faecee;
+      background: #fbf0f2;
       box-shadow: inset 0 0 0 1px var(--primary);
     }
 
@@ -238,8 +238,8 @@
       gap: 0.75rem;
       padding: 0.95rem 1.15rem;
       border-radius: 12px;
-      background: #fdf6f7;
-      border: 1px solid #e2b4ba;
+      background: #fdf7f8;
+      border: 1px solid #e7c2c8;
       color: var(--primary-dark);
       font-weight: 600;
     }
@@ -784,8 +784,8 @@
     ];
 
     const PALETTE = [
-      '#6b1d28','#475569','#9f2b3b','#64748b','#b91c1c',
-      '#334155','#d97706','#0f766e','#7c3aed','#94a3b8'
+      '#8f3542','#2563eb','#0d9488','#d97706','#7c3aed',
+      '#0284c7','#16a34a','#db2777','#4f46e5','#64748b'
     ];
 
     const charts = {};
@@ -1117,7 +1117,7 @@
             <tr>
               <td class="fw-bold table-light text-center">รวมทั้งหมด</td>
               ${footerCells}
-              <td class="text-center fw-bold" style="background:#faecee;color:var(--primary-dark)">${grandTotal}</td>
+              <td class="text-center fw-bold" style="background:#fbf0f2;color:var(--primary-dark)">${grandTotal}</td>
             </tr>
           </tfoot>
         </table>`;
