@@ -39,9 +39,9 @@
 
     .app-container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1240px;
       margin-inline: auto;
-      padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+      padding-inline: clamp(0.65rem, 2.5vw, 1.5rem);
       padding-block: clamp(1rem, 3.5vw, 2.5rem);
     }
 
@@ -208,25 +208,47 @@
       width: 100%;
     }
 
+    /* ตารางไขว้: บีบให้แสดงครบโดยไม่ต้องเลื่อนซ้าย-ขวา */
+    .crosstab-table {
+      width: 100%;
+      table-layout: fixed;
+      font-size: clamp(0.68rem, 0.95vw, 0.82rem);
+    }
+
     .crosstab-table th,
     .crosstab-table td {
-      white-space: nowrap;
       vertical-align: middle;
+      padding: 0.35rem 0.25rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .crosstab-table th:first-child,
     .crosstab-table td:first-child {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: #f8fafc;
-      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+      width: 68px;
+      white-space: nowrap;
     }
 
-    .crosstab-table thead th:first-child,
-    .crosstab-table tfoot td:first-child {
-      z-index: 3;
-      background: #eef2f7;
+    .crosstab-table th:last-child,
+    .crosstab-table td:last-child {
+      width: 52px;
+      white-space: nowrap;
+    }
+
+    .th-line-1 {
+      display: block;
+      font-size: 0.85em;
+      font-weight: 500;
+      color: #475569;
+      line-height: 1.15;
+    }
+
+    .th-line-2 {
+      display: block;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+      margin-top: 2px;
     }
 
     .action-bar .btn {
@@ -238,10 +260,55 @@
       }
     }
 
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+
     @media print {
-      body { background: #fff; }
-      #staffControls, #staffTabs, .action-bar, .btn { display: none !important; }
-      .card-surface, .summary-q-card, .hero { box-shadow: none !important; break-inside: avoid; }
+      html, body {
+        width: 100%;
+        overflow: visible !important;
+        background: #fff !important;
+        font-size: 10pt;
+      }
+      .app-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      #staffControls, #staffTabs, .action-bar, .btn, .badge {
+        display: none !important;
+      }
+      .hero {
+        padding: 12px 16px !important;
+        border-radius: 10px !important;
+        margin-bottom: 12px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .card-surface, .summary-q-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 12px !important;
+        margin-bottom: 12px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .table-responsive {
+        overflow: visible !important;
+      }
+      .crosstab-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 8pt !important;
+      }
+      .crosstab-table th,
+      .crosstab-table td {
+        padding: 3px 2px !important;
+      }
+      .chart-box-bar { height: 210px !important; }
+      .chart-box-doughnut { height: 210px !important; }
+      .chart-box-h { height: 240px !important; }
     }
   </style>
 </head>
@@ -322,7 +389,7 @@
               <label class="form-label fw-bold mb-2">4. ความต้องการเรียนต่อหลังจากจบชั้น ม.3 <span class="text-danger">*</span></label>
               <div class="row g-2" id="nextPlanGroup"></div>
               <div id="earlyEndNotice" class="alert alert-info mt-3 mb-0 d-none small">
-                คุณเลือก <strong>"ไม่เรียนต่อ, ออกทำงาน"</strong> เมื่อกดส่งแบบสอบถามจะถือว่าจบแบบสอบถามทันที (ไม่ต้องตอบข้อ 5)
+                คุณเลือกตัวเลือกที่จบแบบสอบถามในข้อ 4 (<strong id="earlyEndReason">ไม่เรียนต่อ, ออกทำงาน</strong>) เมื่อกดส่งจะถือว่าจบแบบสอบถามทันที (ไม่ต้องตอบข้อ 5)
               </div>
             </div>
 
@@ -378,11 +445,11 @@
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h2 class="h6 fw-bold mb-1">ตารางสรุปแยกตามห้องเรียน (ม.3/1 – ม.3/9) เทียบกับความต้องการเรียนต่อ</h2>
-              <div class="text-muted small">สำหรับวางแผนการรับนักเรียน ปีการศึกษา 2570 (เลื่อนซ้าย-ขวาได้บนมือถือ)</div>
+              <div class="text-muted small">สำหรับวางแผนการรับนักเรียน ปีการศึกษา 2570</div>
             </div>
             <span class="badge text-bg-primary">Cross-tab</span>
           </div>
-          <div class="table-responsive" id="crossTabContainer">
+          <div id="crossTabContainer">
             <div class="text-muted small py-3">กำลังโหลดตารางสรุป...</div>
           </div>
         </div>
@@ -551,6 +618,7 @@
       'วิทยาลัยเทคนิคสตูล','ไม่เรียนต่อ'
     ];
     const QUIT_VALUE = 'ไม่เรียนต่อ, ออกทำงาน';
+    const EARLY_END_VALUES = ['ไม่เรียนต่อ, ออกทำงาน', 'เรียนต่อที่อื่น'];
 
     const THAI_MONTHS = [
       'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -565,8 +633,13 @@
     const charts = {};
     let latestRecords = [];
     let isStaffUnlocked = false;
+    let isSubmittingForm = false;
     const passcodeModal = new bootstrap.Modal(document.getElementById('passcodeModal'));
     const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+
+    function isEarlyEndPlan(val) {
+      return EARLY_END_VALUES.includes(val);
+    }
 
     function switchStaffTab(targetPaneId) {
       if (!isStaffUnlocked) return;
@@ -636,27 +709,32 @@
 
     const backupSection = document.getElementById('backupSection');
     const earlyEndNotice = document.getElementById('earlyEndNotice');
+    const earlyEndReason = document.getElementById('earlyEndReason');
+
+    function syncBackupSection() {
+      const selected = document.querySelector('input[name="next_plan"]:checked')?.value || '';
+      const endEarly = isEarlyEndPlan(selected);
+      earlyEndReason.textContent = selected || QUIT_VALUE;
+      earlyEndNotice.classList.toggle('d-none', !endEarly);
+      backupSection.classList.toggle('d-none', endEarly);
+      document.querySelectorAll('input[name="backup_school"]').forEach(b => {
+        b.required = !endEarly;
+        b.disabled = isSubmittingForm || endEarly;
+        if (endEarly) b.checked = false;
+      });
+    }
 
     document.querySelectorAll('input[name="next_plan"]').forEach(radio => {
-      radio.addEventListener('change', () => {
-        const isQuit = radio.value === QUIT_VALUE;
-        earlyEndNotice.classList.toggle('d-none', !isQuit);
-        backupSection.classList.toggle('d-none', isQuit);
-        document.querySelectorAll('input[name="backup_school"]').forEach(b => {
-          b.required = !isQuit;
-          if (isQuit) b.checked = false;
-        });
-      });
+      radio.addEventListener('change', syncBackupSection);
     });
 
     function resetForm() {
       document.getElementById('surveyForm').reset();
-      earlyEndNotice.classList.add('d-none');
-      backupSection.classList.remove('d-none');
-      document.querySelectorAll('input[name="backup_school"]').forEach(b => b.required = true);
+      syncBackupSection();
     }
 
     function setFormSubmitting(isSubmitting) {
+      isSubmittingForm = isSubmitting;
       const btn = document.getElementById('submitBtn');
       const spinner = document.getElementById('submitSpinner');
       const btnText = document.getElementById('submitBtnText');
@@ -668,8 +746,15 @@
       spinner.classList.toggle('d-none', !isSubmitting);
       btnText.textContent = isSubmitting ? 'กำลังส่งแบบสอบถาม...' : 'ส่งแบบสอบถาม';
 
+      const selectedPlan = document.querySelector('input[name="next_plan"]:checked')?.value || '';
+      const endEarly = isEarlyEndPlan(selectedPlan);
+
       document.querySelectorAll('#surveyForm input').forEach(inp => {
-        inp.disabled = isSubmitting;
+        if (inp.name === 'backup_school' && endEarly) {
+          inp.disabled = true;
+        } else {
+          inp.disabled = isSubmitting;
+        }
       });
 
       if (isSubmitting) {
@@ -703,13 +788,13 @@
       }
 
       const nextPlan = document.querySelector('input[name="next_plan"]:checked')?.value || '';
-      const isQuit = nextPlan === QUIT_VALUE;
+      const endEarly = isEarlyEndPlan(nextPlan);
       const payload = {
         'ชั้นเรียนปัจจุบัน': document.querySelector('input[name="classroom"]:checked')?.value || '',
         'เพศ': document.querySelector('input[name="gender"]:checked')?.value || '',
         'ที่อยู่ตามภูมิลำเนา': document.querySelector('input[name="domicile"]:checked')?.value || '',
         'ความต้องการเรียนต่อ': nextPlan,
-        'โรงเรียนสำรอง': isQuit ? '' : (document.querySelector('input[name="backup_school"]:checked')?.value || '')
+        'โรงเรียนสำรอง': endEarly ? '' : (document.querySelector('input[name="backup_school"]:checked')?.value || '')
       };
 
       setFormSubmitting(true);
@@ -724,9 +809,9 @@
         document.getElementById('alertArea').innerHTML = '';
         resetForm();
         showSuccessModal(
-          isQuit ? 'ส่งแบบสอบถามเรียบร้อยแล้ว' : 'ส่งแบบสอบถามสำเร็จ',
-          isQuit
-            ? 'บันทึกข้อมูลเรียบร้อยแล้ว (จบแบบสอบถามตามเงื่อนไขข้อ 4 ขอบคุณค่ะ)'
+          endEarly ? 'ส่งแบบสอบถามเรียบร้อยแล้ว' : 'ส่งแบบสอบถามสำเร็จ',
+          endEarly
+            ? `บันทึกข้อมูลเรียบร้อยแล้ว (จบแบบสอบถามตามเงื่อนไขข้อ 4: ${nextPlan} ขอบคุณค่ะ)`
             : 'บันทึกข้อมูลลงระบบเรียบร้อยแล้ว ขอบคุณสำหรับความร่วมมือค่ะ'
         );
       } catch (err) {
@@ -746,11 +831,16 @@
         .map(k => [k, Number(map[k] || 0)]);
     }
 
-    function shortenPlanHeader(label) {
-      return String(label || '')
+    function formatTwoLinePlanHeader(label) {
+      const text = String(label || '')
         .replace(/^พิมานพิทยาสรรค์\s+/u, '')
         .replace(/\s+/g, ' ')
         .trim();
+      const match = text.match(/^(แผนการเรียน)\s*(.+)$/u);
+      if (match) {
+        return `<span class="th-line-1">${escapeHtml(match[1])}</span><span class="th-line-2">${escapeHtml(match[2])}</span>`;
+      }
+      return `<span class="th-line-2">${escapeHtml(text)}</span>`;
     }
 
     function renderAllNextPlanTable(byNextPlan, total) {
@@ -849,11 +939,11 @@
       const footerCells = cols.map(c => `<td class="text-center fw-bold table-light">${colTotals[c]}</td>`).join('');
 
       container.innerHTML = `
-        <table class="table table-bordered table-sm align-middle mb-0 small crosstab-table">
+        <table class="table table-bordered table-sm align-middle mb-0 crosstab-table">
           <thead class="table-light">
             <tr>
               <th>ห้องเรียน</th>
-              ${cols.map(c => `<th class="text-center" title="${escapeAttr(c)}">${escapeHtml(shortenPlanHeader(c))}</th>`).join('')}
+              ${cols.map(c => `<th class="text-center" title="${escapeAttr(c)}">${formatTwoLinePlanHeader(c)}</th>`).join('')}
               <th class="text-center">รวม</th>
             </tr>
           </thead>
