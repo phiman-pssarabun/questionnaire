@@ -6,11 +6,12 @@
   <title>แบบสอบถามความต้องการเรียนต่อ — โรงเรียนพิมานพิทยาสรรค์</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --primary: #143d73;
       --accent: #2563eb;
-      --bg-soft: #f3f6fb;
+      --bg-soft: #f1f5f9;
     }
     body {
       font-family: 'Sarabun', 'Prompt', sans-serif;
@@ -24,11 +25,12 @@
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
       border-radius: 18px;
+      border-top: 8px solid #0f294d;
     }
     .card-surface {
       border: 0;
       border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
     .q-block {
       background: #f8fafc;
@@ -36,17 +38,33 @@
       border-radius: 12px;
       padding: 1.15rem;
     }
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--primary);
+    .summary-q-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
+    .chart-box-bar { position: relative; height: 270px; }
+    .chart-box-doughnut { position: relative; height: 260px; max-width: 340px; margin: 0 auto; }
+    .chart-box-h { position: relative; height: 320px; }
+    .stat-num { font-size: 2.2rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
+    .crosstab-table th, .crosstab-table td { white-space: nowrap; }
   </style>
 </head>
 <body>
-  <div class="container py-4 py-md-5" style="max-width: 980px;">
+  <div class="container py-4 py-md-5" style="max-width: 1080px;">
     <div class="hero p-4 p-md-5 mb-4 shadow-sm">
-      <div class="small opacity-75 mb-1">โรงเรียนพิมานพิทยาสรรค์</div>
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <div class="small opacity-75">โรงเรียนพิมานพิทยาสรรค์</div>
+        <div id="staffControls">
+          <button type="button" class="btn btn-sm btn-light fw-semibold px-3" id="openReportBtn" onclick="openPasscodeModal()">
+            รายงานสรุปผล (สำหรับเจ้าหน้าที่)
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-light fw-semibold px-3 d-none" id="lockReportBtn" onclick="lockReport()">
+            ออกจากโหมดรายงาน
+          </button>
+        </div>
+      </div>
       <h1 class="h3 fw-bold mb-3">แบบสอบถามความต้องการเรียนต่อ</h1>
       <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
         <div class="fw-semibold mb-1">คำชี้แจง</div>
@@ -58,33 +76,36 @@
       </div>
     </div>
 
-    <ul class="nav nav-pills gap-2 mb-4" role="tablist">
+    <!-- แท็บสำหรับเจ้าหน้าที่ (ซ่อนอยู่จนกว่าจะกรอกรหัสผ่านถูกต้อง) -->
+    <ul class="nav nav-pills gap-2 mb-4 d-none" id="staffTabs" role="tablist">
       <li class="nav-item">
-        <button class="nav-link active px-4" data-bs-toggle="pill" data-bs-target="#pane-survey" type="button">
-          ตอบแบบสอบถาม
+        <button class="nav-link px-4" id="tab-survey-btn" data-bs-toggle="pill" data-bs-target="#pane-survey" type="button">
+          หน้าแบบสอบถาม
         </button>
       </li>
       <li class="nav-item">
-        <button class="nav-link px-4" data-bs-toggle="pill" data-bs-target="#pane-summary" type="button" onclick="loadSummary()">
+        <button class="nav-link active px-4" id="tab-summary-btn" data-bs-toggle="pill" data-bs-target="#pane-summary" type="button" onclick="loadSummary()">
           สรุปการตอบแบบสอบถาม
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link px-4" id="tab-responses-btn" data-bs-toggle="pill" data-bs-target="#pane-responses" type="button" onclick="loadSummary()">
+          คำตอบรายบุคคล
         </button>
       </li>
     </ul>
 
     <div class="tab-content">
-      <!-- แบบสอบถาม -->
+      <!-- หน้าแบบสอบถาม (ค่าเริ่มต้นสำหรับผู้ตอบ) -->
       <div class="tab-pane fade show active" id="pane-survey">
         <div class="card card-surface p-4 p-md-5">
           <div id="alertArea"></div>
           <form id="surveyForm" class="d-grid gap-4">
-
-            <!-- ข้อ 1 -->
             <div class="q-block">
               <label class="form-label fw-bold mb-2">1. ชั้นเรียนปัจจุบันของนักเรียน <span class="text-danger">*</span></label>
               <div class="row g-2" id="classroomGroup"></div>
             </div>
 
-            <!-- ข้อ 2 -->
             <div class="q-block">
               <label class="form-label fw-bold mb-2">2. เพศ <span class="text-danger">*</span></label>
               <div class="d-flex flex-wrap gap-4">
@@ -99,13 +120,11 @@
               </div>
             </div>
 
-            <!-- ข้อ 3 -->
             <div class="q-block">
               <label class="form-label fw-bold mb-2">3. ที่อยู่ตามภูมิลำเนา <span class="text-danger">*</span></label>
               <div class="row g-2" id="domicileGroup"></div>
             </div>
 
-            <!-- ข้อ 4 -->
             <div class="q-block">
               <label class="form-label fw-bold mb-2">4. ความต้องการเรียนต่อหลังจากจบชั้น ม.3 <span class="text-danger">*</span></label>
               <div class="d-grid gap-2" id="nextPlanGroup"></div>
@@ -114,7 +133,6 @@
               </div>
             </div>
 
-            <!-- ข้อ 5 -->
             <div class="q-block" id="backupSection">
               <label class="form-label fw-bold mb-2">5. ถ้าไม่ได้เรียนที่โรงเรียนพิมานพิทยาสรรค์ตามที่ต้องการ ได้เตรียมโรงเรียนใดเป็นที่เรียนสำรอง <span class="text-danger">*</span></label>
               <div class="row g-2" id="backupGroup"></div>
@@ -128,55 +146,106 @@
         </div>
       </div>
 
-      <!-- สรุปผล -->
+      <!-- หน้ารายงานสรุป (เข้าถึงได้หลังยืนยันรหัสผ่าน) -->
       <div class="tab-pane fade" id="pane-summary">
-        <div class="row g-3 mb-4 align-items-center">
-          <div class="col-sm-6 col-md-4">
-            <div class="card card-surface p-4">
-              <div class="text-muted small">จำนวนผู้ตอบทั้งหมด</div>
-              <div class="stat-value" id="totalCount">0</div>
+        <div class="card card-surface p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div class="text-muted small">จำนวนการตอบกลับทั้งหมด</div>
+              <div class="stat-num"><span id="totalCount">0</span> <span class="fs-6 fw-normal text-secondary">คำตอบ</span></div>
+              <div class="text-muted small mt-1" id="lastUpdated">รอการโหลดข้อมูล</div>
             </div>
-          </div>
-          <div class="col-sm-6 col-md-8 text-sm-end">
-            <button class="btn btn-outline-primary" onclick="loadSummary()">รีเฟรชข้อมูลสรุป</button>
-          </div>
-        </div>
-
-        <div class="row g-4 mb-4">
-          <div class="col-md-6">
-            <div class="card card-surface p-4 h-100">
-              <h2 class="h6 fw-bold mb-3">1. สรุปตามชั้นเรียน (ม.3/1 – ม.3/9)</h2>
-              <div id="sumClassroom" class="d-grid gap-2"></div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card card-surface p-4 h-100">
-              <h2 class="h6 fw-bold mb-3">2. สรุปตามเพศ</h2>
-              <div id="sumGender" class="d-grid gap-2"></div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card card-surface p-4 h-100">
-              <h2 class="h6 fw-bold mb-3">3. สรุปตามภูมิลำเนา</h2>
-              <div id="sumDomicile" class="d-grid gap-2"></div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card card-surface p-4 h-100">
-              <h2 class="h6 fw-bold mb-3">4. สรุปความต้องการเรียนต่อ</h2>
-              <div id="sumNextPlan" class="d-grid gap-3"></div>
-            </div>
-          </div>
-          <div class="col-12">
-            <div class="card card-surface p-4">
-              <h2 class="h6 fw-bold mb-3">5. สรุปโรงเรียนสำรอง</h2>
-              <div id="sumBackupSchool" class="d-grid gap-2"></div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-outline-primary" onclick="loadSummary()">รีเฟรชข้อมูล</button>
+              <button class="btn btn-success" onclick="exportCsv()">ดาวน์โหลด CSV</button>
             </div>
           </div>
         </div>
 
+        <!-- ตารางไขว้: ห้องเรียน x ความต้องการเรียนต่อ -->
+        <div class="summary-q-card p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h6 fw-bold mb-1">ตารางสรุปแยกตามห้องเรียน (ม.3/1 – ม.3/9) เทียบกับความต้องการเรียนต่อ</h2>
+              <div class="text-muted small">สำหรับวางแผนการรับนักเรียน ปีการศึกษา 2570</div>
+            </div>
+            <span class="badge text-bg-primary">Cross-tab</span>
+          </div>
+          <div class="table-responsive" id="crossTabContainer">
+            <div class="text-muted small py-3">กำลังโหลดตารางสรุป...</div>
+          </div>
+        </div>
+
+        <div class="d-grid gap-4">
+          <div class="summary-q-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h2 class="h6 fw-bold mb-1">1. ชั้นเรียนปัจจุบันของนักเรียน</h2>
+                <div class="text-muted small" id="metaClassroom">0 คำตอบ</div>
+              </div>
+              <span class="badge text-bg-light border">กราฟแท่ง</span>
+            </div>
+            <div class="chart-box-bar mb-3"><canvas id="chartClassroom"></canvas></div>
+            <div id="tableClassroom"></div>
+          </div>
+
+          <div class="summary-q-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h2 class="h6 fw-bold mb-1">2. เพศ</h2>
+                <div class="text-muted small" id="metaGender">0 คำตอบ</div>
+              </div>
+              <span class="badge text-bg-light border">กราฟโดนัท</span>
+            </div>
+            <div class="chart-box-doughnut mb-3"><canvas id="chartGender"></canvas></div>
+            <div id="tableGender"></div>
+          </div>
+
+          <div class="summary-q-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h2 class="h6 fw-bold mb-1">3. ที่อยู่ตามภูมิลำเนา</h2>
+                <div class="text-muted small" id="metaDomicile">0 คำตอบ</div>
+              </div>
+              <span class="badge text-bg-light border">กราฟแท่งแนวนอน</span>
+            </div>
+            <div class="chart-box-h mb-3"><canvas id="chartDomicile"></canvas></div>
+            <div id="tableDomicile"></div>
+          </div>
+
+          <div class="summary-q-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h2 class="h6 fw-bold mb-1">4. ความต้องการเรียนต่อหลังจากจบชั้น ม.3</h2>
+                <div class="text-muted small" id="metaNextPlan">0 คำตอบ</div>
+              </div>
+              <span class="badge text-bg-light border">กราฟแท่งแนวนอน</span>
+            </div>
+            <div class="chart-box-h mb-3"><canvas id="chartNextPlan"></canvas></div>
+            <div id="tableNextPlan"></div>
+          </div>
+
+          <div class="summary-q-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h2 class="h6 fw-bold mb-1">5. โรงเรียนสำรอง</h2>
+                <div class="text-muted small" id="metaBackupSchool">0 คำตอบ</div>
+              </div>
+              <span class="badge text-bg-light border">กราฟแท่งแนวนอน</span>
+            </div>
+            <div class="chart-box-h mb-3"><canvas id="chartBackupSchool"></canvas></div>
+            <div id="tableBackupSchool"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- คำตอบรายบุคคล -->
+      <div class="tab-pane fade" id="pane-responses">
         <div class="card card-surface p-4">
-          <h2 class="h6 fw-bold mb-3">รายการตอบกลับล่าสุด</h2>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">รายการคำตอบรายบุคคล</h2>
+            <button class="btn btn-sm btn-outline-primary" onclick="loadSummary()">รีเฟรช</button>
+          </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 small">
               <thead class="table-light">
@@ -190,7 +259,7 @@
                 </tr>
               </thead>
               <tbody id="recentRows">
-                <tr><td colspan="6" class="text-center text-muted py-4">เปิดแท็บสรุปผลเพื่อโหลดข้อมูล</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-4">ยังไม่มีข้อมูล</td></tr>
               </tbody>
             </table>
           </div>
@@ -199,13 +268,37 @@
     </div>
   </div>
 
+  <!-- Modal กรอกรหัสผ่านสำหรับรายงานสรุป -->
+  <div class="modal fade" id="passcodeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <form id="passcodeForm">
+          <div class="modal-header">
+            <h2 class="modal-title h6 fw-bold mb-0">ยืนยันรหัสผ่านเจ้าหน้าที่</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <label for="passcodeInput" class="form-label small">กรอกรหัสผ่านเพื่อเปิดรายงานสรุป</label>
+            <input type="password" class="form-control" id="passcodeInput" required autocomplete="off" placeholder="รหัสผ่าน">
+            <div class="text-danger small mt-2 d-none" id="passcodeError">รหัสผ่านไม่ถูกต้อง</div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-sm btn-primary">ยืนยัน</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoKgFV0ht8coW3cOnafCNYPJ6w30fHVF99kdtrGSNgMaazwnjbdJrtFoTTkVDTETc8/exec';
+    const GAS_WEB_APP_URL = 'วาง_APPS_SCRIPT_WEB_APP_URL_ที่นี่';
+    const SUMMARY_PASSCODE = 'Phiman2569'; // เปลี่ยนรหัสผ่านเจ้าหน้าที่ก่อนใช้งานจริง
 
     const CLASSROOMS = ['ม.3/1','ม.3/2','ม.3/3','ม.3/4','ม.3/5','ม.3/6','ม.3/7','ม.3/8','ม.3/9'];
     const DOMICILES = ['เมืองสตูล','ควนโดน','ควนกาหลง','ท่าแพ','ละงู','ทุ่งหว้า','มะนัง','นอกจังหวัดสตูล'];
-    const NEXT_PLANS = [
+    const NEXT_PLANS_LABELS = [
       'ไม่เรียนต่อ, ออกทำงาน  (หากตอบข้อนี้ จบแบบสอบถามค่ะ)',
       'เรียนต่อที่อื่น',
       'พิมานพิทยาสรรค์  แผนการเรียนวิทย์ – คณิต',
@@ -214,12 +307,65 @@
       'พิมานพิทยาสรรค์  แผนการเรียนอังกฤษ - คอมพิวเตอร์',
       'พิมานพิทยาสรรค์  แผนการเรียนนิติ - รัฐศาสตร์'
     ];
+    const NEXT_PLANS_ORDER = [
+      'พิมานพิทยาสรรค์  แผนการเรียนวิทย์ – คณิต',
+      'พิมานพิทยาสรรค์  แผนการเรียน SMT',
+      'พิมานพิทยาสรรค์  แผนการเรียนวิทย์พลังสิบ',
+      'พิมานพิทยาสรรค์  แผนการเรียนอังกฤษ - คอมพิวเตอร์',
+      'พิมานพิทยาสรรค์  แผนการเรียนนิติ - รัฐศาสตร์',
+      'เรียนต่อที่อื่น',
+      'ไม่เรียนต่อ, ออกทำงาน'
+    ];
     const BACKUP_SCHOOLS = [
       'สตูลวิทยา','ควนโดนวิทยา','ท่าแพผดุงวิทย์','ควนกาหลงวิทยาคม “นิคมวัฒนา”',
       'กำแพงวิทยา','ละงูพิทยาคม','โรงเรียนขยายโอกาสทางการศึกษา','โรงเรียนเอกชน',
       'วิทยาลัยเทคนิคสตูล','ไม่เรียนต่อ'
     ];
     const QUIT_VALUE = 'ไม่เรียนต่อ, ออกทำงาน';
+
+    const PALETTE = [
+      '#2563eb','#0ea5e9','#10b981','#f59e0b','#8b5cf6',
+      '#ec4899','#14b8a6','#f97316','#6366f1','#64748b'
+    ];
+
+    const charts = {};
+    let latestRecords = [];
+    let isStaffUnlocked = false;
+    const passcodeModal = new bootstrap.Modal(document.getElementById('passcodeModal'));
+
+    function openPasscodeModal() {
+      document.getElementById('passcodeInput').value = '';
+      document.getElementById('passcodeError').classList.add('d-none');
+      passcodeModal.show();
+      setTimeout(() => document.getElementById('passcodeInput').focus(), 200);
+    }
+
+    document.getElementById('passcodeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('passcodeInput').value;
+      if (entered !== SUMMARY_PASSCODE) {
+        document.getElementById('passcodeError').classList.remove('d-none');
+        return;
+      }
+      isStaffUnlocked = true;
+      passcodeModal.hide();
+      document.getElementById('openReportBtn').classList.add('d-none');
+      document.getElementById('lockReportBtn').classList.remove('d-none');
+      document.getElementById('staffTabs').classList.remove('d-none');
+
+      const summaryTab = new bootstrap.Tab(document.getElementById('tab-summary-btn'));
+      summaryTab.show();
+      loadSummary();
+    });
+
+    function lockReport() {
+      isStaffUnlocked = false;
+      document.getElementById('lockReportBtn').classList.add('d-none');
+      document.getElementById('openReportBtn').classList.remove('d-none');
+      document.getElementById('staffTabs').classList.add('d-none');
+      const surveyTab = new bootstrap.Tab(document.getElementById('tab-survey-btn'));
+      surveyTab.show();
+    }
 
     function renderRadios(containerId, name, items, colClass, isRequired, valueMapper) {
       const el = document.getElementById(containerId);
@@ -237,7 +383,7 @@
 
     renderRadios('classroomGroup', 'classroom', CLASSROOMS, 'col-6 col-sm-4 col-md-3', true);
     renderRadios('domicileGroup', 'domicile', DOMICILES, 'col-6 col-sm-4 col-md-3', true);
-    renderRadios('nextPlanGroup', 'next_plan', NEXT_PLANS, 'col-12', true, (label) =>
+    renderRadios('nextPlanGroup', 'next_plan', NEXT_PLANS_LABELS, 'col-12', true, (label) =>
       label.startsWith(QUIT_VALUE) ? QUIT_VALUE : label
     );
     renderRadios('backupGroup', 'backup_school', BACKUP_SCHOOLS, 'col-12 col-sm-6', true);
@@ -315,45 +461,173 @@
       }
     });
 
-    function renderBars(elId, obj, total) {
-      const el = document.getElementById(elId);
-      const entries = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
-      if (!entries.length) {
-        el.innerHTML = '<div class="text-muted small">ยังไม่มีข้อมูล</div>';
+    function buildEntries(obj, preferredOrder) {
+      const map = { ...(obj || {}) };
+      const keys = preferredOrder
+        ? [...preferredOrder, ...Object.keys(map).filter(k => !preferredOrder.includes(k))]
+        : Object.keys(map).sort((a, b) => map[b] - map[a]);
+      return keys
+        .filter(k => preferredOrder ? (k in map) : true)
+        .map(k => [k, Number(map[k] || 0)]);
+    }
+
+    function renderCrossTab(matrix) {
+      const container = document.getElementById('crossTabContainer');
+      const dataMap = matrix || {};
+      const colSet = new Set(NEXT_PLANS_ORDER);
+      Object.values(dataMap).forEach(row => Object.keys(row || {}).forEach(k => colSet.add(k)));
+      const cols = Array.from(colSet);
+
+      const rowSet = new Set(CLASSROOMS);
+      Object.keys(dataMap).forEach(k => rowSet.add(k));
+      const rows = Array.from(rowSet);
+
+      if (!Object.keys(dataMap).length) {
+        container.innerHTML = '<div class="text-muted small py-3">ยังไม่มีข้อมูลสำหรับสร้างตารางไขว้</div>';
         return;
       }
-      el.innerHTML = entries.map(([k, v]) => {
-        const pct = total ? ((v / total) * 100).toFixed(1) : 0;
-        return `<div>
-          <div class="d-flex justify-content-between small mb-1">
-            <span>${escapeHtml(k)}</span>
-            <span class="fw-semibold">${v} คน (${pct}%)</span>
-          </div>
-          <div class="progress" style="height: 7px;">
-            <div class="progress-bar" style="width:${pct}%"></div>
-          </div>
-        </div>`;
+
+      const colTotals = {};
+      cols.forEach(c => colTotals[c] = 0);
+      let grandTotal = 0;
+
+      const bodyHtml = rows.map(room => {
+        const rowMap = dataMap[room] || {};
+        let rowTotal = 0;
+        const cells = cols.map(col => {
+          const v = Number(rowMap[col] || 0);
+          rowTotal += v;
+          colTotals[col] += v;
+          return `<td class="text-center">${v || '-'}</td>`;
+        }).join('');
+        grandTotal += rowTotal;
+        return `<tr>
+          <td class="fw-semibold">${escapeHtml(room)}</td>
+          ${cells}
+          <td class="text-center fw-bold table-light">${rowTotal}</td>
+        </tr>`;
       }).join('');
+
+      const footerCells = cols.map(c => `<td class="text-center fw-bold table-light">${colTotals[c]}</td>`).join('');
+
+      container.innerHTML = `
+        <table class="table table-bordered table-sm align-middle mb-0 small crosstab-table">
+          <thead class="table-light">
+            <tr>
+              <th>ห้องเรียน</th>
+              ${cols.map(c => `<th class="text-center">${escapeHtml(c)}</th>`).join('')}
+              <th class="text-center">รวม</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+          <tfoot>
+            <tr>
+              <td class="fw-bold table-light">รวมทั้งหมด</td>
+              ${footerCells}
+              <td class="text-center fw-bold table-primary">${grandTotal}</td>
+            </tr>
+          </tfoot>
+        </table>`;
+    }
+
+    function renderQuestionSummary({ canvasId, tableId, metaId, dataObj, total, type, preferredOrder }) {
+      const entries = buildEntries(dataObj, preferredOrder);
+      const labels = entries.map(e => e[0]);
+      const values = entries.map(e => e[1]);
+      const sumVal = values.reduce((a, b) => a + b, 0);
+
+      document.getElementById(metaId).textContent = `${sumVal.toLocaleString('th-TH')} คำตอบ`;
+
+      if (charts[canvasId]) charts[canvasId].destroy();
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      const colors = labels.map((_, i) => PALETTE[i % PALETTE.length]);
+      const isHorizontal = type === 'bar-h';
+      const chartType = type === 'doughnut' ? 'doughnut' : 'bar';
+
+      charts[canvasId] = new Chart(ctx, {
+        type: chartType,
+        data: {
+          labels,
+          datasets: [{
+            label: 'จำนวน (คน)',
+            data: values,
+            backgroundColor: colors,
+            borderRadius: chartType === 'bar' ? 6 : 0,
+            borderWidth: chartType === 'doughnut' ? 2 : 0,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: isHorizontal ? 'y' : 'x',
+          plugins: { legend: { display: chartType === 'doughnut', position: 'right' } },
+          scales: chartType === 'bar' ? {
+            x: { beginAtZero: true, ticks: { precision: 0 } },
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          } : {}
+        }
+      });
+
+      const baseTotal = total || sumVal || 0;
+      const rowsHtml = entries.map(([label, count], idx) => {
+        const pct = baseTotal ? ((count / baseTotal) * 100).toFixed(1) : '0.0';
+        const dot = `<span class="d-inline-block rounded-circle me-2" style="width:10px;height:10px;background:${colors[idx]}"></span>`;
+        return `<tr>
+          <td>${dot}${escapeHtml(label)}</td>
+          <td class="text-end fw-semibold">${count.toLocaleString('th-TH')}</td>
+          <td class="text-end text-muted" style="width:120px;">${pct}%</td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById(tableId).innerHTML = `
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0 small">
+            <thead class="table-light">
+              <tr><th>ตัวเลือก</th><th class="text-end">จำนวน</th><th class="text-end">สัดส่วน</th></tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="3" class="text-center text-muted py-2">ยังไม่มีข้อมูล</td></tr>'}</tbody>
+          </table>
+        </div>`;
     }
 
     async function loadSummary() {
-      if (!GAS_WEB_APP_URL.startsWith('https://')) return;
+      if (!isStaffUnlocked || !GAS_WEB_APP_URL.startsWith('https://')) return;
       try {
         const res = await fetch(GAS_WEB_APP_URL);
         const data = await res.json();
         if (!data.ok) throw new Error(data.message || 'โหลดข้อมูลไม่สำเร็จ');
 
-        const total = data.total || 0;
+        const total = Number(data.total || 0);
         document.getElementById('totalCount').textContent = total.toLocaleString('th-TH');
-        renderBars('sumClassroom', data.byClassroom, total);
-        renderBars('sumGender', data.byGender, total);
-        renderBars('sumDomicile', data.byDomicile, total);
-        renderBars('sumNextPlan', data.byNextPlan, total);
-        renderBars('sumBackupSchool', data.byBackupSchool, total);
+        document.getElementById('lastUpdated').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
 
+        renderCrossTab(data.byClassroomPlan);
+
+        renderQuestionSummary({
+          canvasId: 'chartClassroom', tableId: 'tableClassroom', metaId: 'metaClassroom',
+          dataObj: data.byClassroom, total, type: 'bar', preferredOrder: CLASSROOMS
+        });
+        renderQuestionSummary({
+          canvasId: 'chartGender', tableId: 'tableGender', metaId: 'metaGender',
+          dataObj: data.byGender, total, type: 'doughnut', preferredOrder: ['ชาย', 'หญิง']
+        });
+        renderQuestionSummary({
+          canvasId: 'chartDomicile', tableId: 'tableDomicile', metaId: 'metaDomicile',
+          dataObj: data.byDomicile, total, type: 'bar-h', preferredOrder: DOMICILES
+        });
+        renderQuestionSummary({
+          canvasId: 'chartNextPlan', tableId: 'tableNextPlan', metaId: 'metaNextPlan',
+          dataObj: data.byNextPlan, total, type: 'bar-h', preferredOrder: NEXT_PLANS_ORDER
+        });
+        renderQuestionSummary({
+          canvasId: 'chartBackupSchool', tableId: 'tableBackupSchool', metaId: 'metaBackupSchool',
+          dataObj: data.byBackupSchool, total, type: 'bar-h'
+        });
+
+        latestRecords = data.records || [];
         const tbody = document.getElementById('recentRows');
-        const records = data.records || [];
-        tbody.innerHTML = records.length ? records.map(r => `
+        tbody.innerHTML = latestRecords.length ? latestRecords.map(r => `
           <tr>
             <td class="text-nowrap">${escapeHtml(r['วันเวลาที่บันทึก'] || '')}</td>
             <td>${escapeHtml(r['ชั้นเรียนปัจจุบัน'] || '')}</td>
@@ -364,9 +638,25 @@
           </tr>
         `).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">ยังไม่มีข้อมูล</td></tr>';
       } catch (err) {
-        document.getElementById('recentRows').innerHTML =
-          `<tr><td colspan="6" class="text-center text-danger py-3">โหลดสรุปไม่สำเร็จ: ${escapeHtml(err.message)}</td></tr>`;
+        document.getElementById('lastUpdated').textContent = 'โหลดไม่สำเร็จ: ' + err.message;
       }
+    }
+
+    function exportCsv() {
+      if (!latestRecords.length) {
+        alert('ยังไม่มีข้อมูลสำหรับส่งออก');
+        return;
+      }
+      const cols = ['วันเวลาที่บันทึก','ชั้นเรียนปัจจุบัน','เพศ','ที่อยู่ตามภูมิลำเนา','ความต้องการเรียนต่อ','โรงเรียนสำรอง'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [cols.map(esc).join(','), ...latestRecords.map(r => cols.map(c => esc(r[c])).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'สรุปแบบสอบถาม_ม3_2569.csv';
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function escapeHtml(s) {
@@ -374,9 +664,7 @@
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
       }[c]));
     }
-    function escapeAttr(s) {
-      return escapeHtml(s);
-    }
+    function escapeAttr(s) { return escapeHtml(s); }
   </script>
 </body>
 </html>
