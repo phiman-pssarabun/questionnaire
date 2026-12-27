@@ -271,22 +271,22 @@
     </div>
 
     <!-- แท็บสำหรับเจ้าหน้าที่ (มีเฉพาะ สรุป และ คำตอบรายบุคคล) -->
-    <ul class="nav nav-pills gap-2 mb-4 d-none" id="staffTabs" role="tablist">
+    <ul class="nav nav-pills gap-2 mb-4 d-none" id="staffTabs">
       <li class="nav-item">
-        <button class="nav-link active px-4" id="tab-summary-btn" data-bs-toggle="pill" data-bs-target="#pane-summary" type="button" onclick="loadSummary()">
+        <button class="nav-link active px-4" id="tab-summary-btn" type="button" onclick="switchStaffTab('pane-summary')">
           สรุปการตอบแบบสอบถาม
         </button>
       </li>
       <li class="nav-item">
-        <button class="nav-link px-4" id="tab-responses-btn" data-bs-toggle="pill" data-bs-target="#pane-responses" type="button" onclick="loadSummary()">
+        <button class="nav-link px-4" id="tab-responses-btn" type="button" onclick="switchStaffTab('pane-responses')">
           คำตอบรายบุคคล
         </button>
       </li>
     </ul>
 
-    <div class="tab-content">
+    <div>
       <!-- หน้าแบบสอบถาม (ค่าเริ่มต้นสำหรับผู้ตอบ) -->
-      <div class="tab-pane fade show active" id="pane-survey">
+      <div id="pane-survey">
         <div class="card-surface p-3 p-sm-4 p-md-5">
           <div id="alertArea" class="mb-3"></div>
           <form id="surveyForm" class="d-grid gap-3 gap-md-4">
@@ -343,7 +343,7 @@
       </div>
 
       <!-- หน้ารายงานสรุป (เข้าถึงได้หลังยืนยันรหัสผ่าน) -->
-      <div class="tab-pane fade" id="pane-summary">
+      <div id="pane-summary" class="d-none">
         <div class="card-surface p-3 p-md-4 mb-4">
           <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
             <div>
@@ -451,7 +451,7 @@
       </div>
 
       <!-- คำตอบรายบุคคล -->
-      <div class="tab-pane fade" id="pane-responses">
+      <div id="pane-responses" class="d-none">
         <div class="card-surface p-3 p-md-4">
           <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h6 fw-bold mb-0">รายการคำตอบรายบุคคล</h2>
@@ -568,6 +568,18 @@
     const passcodeModal = new bootstrap.Modal(document.getElementById('passcodeModal'));
     const successModal = new bootstrap.Modal(document.getElementById('successModal'));
 
+    function switchStaffTab(targetPaneId) {
+      if (!isStaffUnlocked) return;
+      document.getElementById('pane-survey').classList.add('d-none');
+      document.getElementById('pane-summary').classList.toggle('d-none', targetPaneId !== 'pane-summary');
+      document.getElementById('pane-responses').classList.toggle('d-none', targetPaneId !== 'pane-responses');
+
+      document.getElementById('tab-summary-btn').classList.toggle('active', targetPaneId === 'pane-summary');
+      document.getElementById('tab-responses-btn').classList.toggle('active', targetPaneId === 'pane-responses');
+
+      loadSummary();
+    }
+
     function openPasscodeModal() {
       document.getElementById('passcodeInput').value = '';
       document.getElementById('passcodeError').classList.add('d-none');
@@ -587,10 +599,7 @@
       document.getElementById('openReportBtn').classList.add('d-none');
       document.getElementById('lockReportBtn').classList.remove('d-none');
       document.getElementById('staffTabs').classList.remove('d-none');
-
-      const summaryTab = new bootstrap.Tab(document.getElementById('tab-summary-btn'));
-      summaryTab.show();
-      loadSummary();
+      switchStaffTab('pane-summary');
     });
 
     function lockReport() {
@@ -599,13 +608,9 @@
       document.getElementById('openReportBtn').classList.remove('d-none');
       document.getElementById('staffTabs').classList.add('d-none');
 
-      document.querySelectorAll('#staffTabs .nav-link').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-summary-btn').classList.add('active');
-
-      document.querySelectorAll('.tab-content .tab-pane').forEach(pane => {
-        pane.classList.remove('show', 'active');
-      });
-      document.getElementById('pane-survey').classList.add('show', 'active');
+      document.getElementById('pane-summary').classList.add('d-none');
+      document.getElementById('pane-responses').classList.add('d-none');
+      document.getElementById('pane-survey').classList.remove('d-none');
     }
 
     function renderRadios(containerId, name, items, colClass, isRequired, valueMapper) {
