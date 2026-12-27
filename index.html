@@ -67,6 +67,48 @@
       margin-bottom: 0.85rem;
     }
 
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .school-logo-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+
+    .school-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .school-logo-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #991b1b, #475569);
+      color: #ffffff;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.02em;
+    }
+
     #staffControls {
       width: 100%;
     }
@@ -208,7 +250,7 @@
       width: 100%;
     }
 
-    /* ตารางไขว้: บีบให้แสดงครบโดยไม่ต้องเลื่อนซ้าย-ขวา */
+    /* ตารางไขว้: บีบให้แสดงครบและจัดกึ่งกลางคอลัมน์ชั้นเรียน */
     .crosstab-table {
       width: 100%;
       table-layout: fixed;
@@ -225,14 +267,16 @@
 
     .crosstab-table th:first-child,
     .crosstab-table td:first-child {
-      width: 68px;
+      width: 78px;
       white-space: nowrap;
+      text-align: center;
     }
 
     .crosstab-table th:last-child,
     .crosstab-table td:last-child {
-      width: 52px;
+      width: 56px;
       white-space: nowrap;
+      text-align: center;
     }
 
     .th-line-1 {
@@ -261,7 +305,7 @@
     }
 
     @page {
-      size: A4 landscape;
+      size: A4 portrait;
       margin: 8mm;
     }
 
@@ -270,7 +314,7 @@
         width: 100%;
         overflow: visible !important;
         background: #fff !important;
-        font-size: 10pt;
+        font-size: 9pt;
       }
       .app-container {
         max-width: 100% !important;
@@ -280,17 +324,21 @@
         display: none !important;
       }
       .hero {
-        padding: 12px 16px !important;
+        padding: 10px 14px !important;
         border-radius: 10px !important;
-        margin-bottom: 12px !important;
+        margin-bottom: 10px !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+      }
+      .school-logo-wrap {
+        width: 42px;
+        height: 42px;
       }
       .card-surface, .summary-q-card {
         box-shadow: none !important;
         border: 1px solid #cbd5e1 !important;
-        padding: 12px !important;
-        margin-bottom: 12px !important;
+        padding: 10px !important;
+        margin-bottom: 10px !important;
         break-inside: avoid;
         page-break-inside: avoid;
       }
@@ -300,15 +348,25 @@
       .crosstab-table {
         width: 100% !important;
         table-layout: fixed !important;
-        font-size: 8pt !important;
+        font-size: 7pt !important;
       }
       .crosstab-table th,
       .crosstab-table td {
-        padding: 3px 2px !important;
+        padding: 2.5px 2px !important;
       }
-      .chart-box-bar { height: 210px !important; }
-      .chart-box-doughnut { height: 210px !important; }
-      .chart-box-h { height: 240px !important; }
+      .crosstab-table th:first-child,
+      .crosstab-table td:first-child {
+        width: 56px;
+        text-align: center;
+      }
+      .crosstab-table th:last-child,
+      .crosstab-table td:last-child {
+        width: 42px;
+        text-align: center;
+      }
+      .chart-box-bar { height: 190px !important; }
+      .chart-box-doughnut { height: 190px !important; }
+      .chart-box-h { height: 220px !important; }
     }
   </style>
 </head>
@@ -316,7 +374,19 @@
   <div class="app-container">
     <div class="hero mb-4 shadow-sm">
       <div class="hero-top">
-        <div class="small opacity-90 fw-medium">โรงเรียนพิมานพิทยาสรรค์</div>
+        <div class="hero-brand">
+          <div class="school-logo-wrap" aria-hidden="true">
+            <img
+              src="assets/phiman-logo.png"
+              alt="โลโก้โรงเรียนพิมานพิทยาสรรค์"
+              class="school-logo-img"
+              onload="this.nextElementSibling.classList.add('d-none')"
+              onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none')"
+            />
+            <span class="school-logo-fallback d-none">พ.ส.</span>
+          </div>
+          <div class="small opacity-95 fw-semibold">โรงเรียนพิมานพิทยาสรรค์</div>
+        </div>
         <div id="staffControls">
           <button type="button" class="btn btn-sm btn-light fw-semibold px-3 py-2" id="openReportBtn" onclick="openPasscodeModal()">
             รายงานสรุปผล (สำหรับเจ้าหน้าที่)
@@ -930,7 +1000,7 @@
         }).join('');
         grandTotal += rowTotal;
         return `<tr>
-          <td class="fw-semibold">${escapeHtml(room)}</td>
+          <td class="fw-semibold text-center">${escapeHtml(room)}</td>
           ${cells}
           <td class="text-center fw-bold table-light">${rowTotal}</td>
         </tr>`;
@@ -942,7 +1012,7 @@
         <table class="table table-bordered table-sm align-middle mb-0 crosstab-table">
           <thead class="table-light">
             <tr>
-              <th>ห้องเรียน</th>
+              <th class="text-center">ห้องเรียน</th>
               ${cols.map(c => `<th class="text-center" title="${escapeAttr(c)}">${formatTwoLinePlanHeader(c)}</th>`).join('')}
               <th class="text-center">รวม</th>
             </tr>
@@ -950,7 +1020,7 @@
           <tbody>${bodyHtml}</tbody>
           <tfoot>
             <tr>
-              <td class="fw-bold table-light">รวมทั้งหมด</td>
+              <td class="fw-bold table-light text-center">รวมทั้งหมด</td>
               ${footerCells}
               <td class="text-center fw-bold table-primary">${grandTotal}</td>
             </tr>
