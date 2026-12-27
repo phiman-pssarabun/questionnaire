@@ -10,9 +10,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --primary: #a83e4d;
-      --primary-dark: #7d2834;
-      --red-soft: #fdf2f4;
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --accent: #0284c7;
+      --tint-soft: #eff6ff;
+      --tint-selected: #dbeafe;
       --gray-border: #cbd5e1;
       --gray-muted: #64748b;
       --bg-soft: #f8fafc;
@@ -31,7 +33,7 @@
       font-family: 'Sarabun', 'Prompt', sans-serif;
       font-size: clamp(0.95rem, 0.35vw + 0.88rem, 1.05rem);
       line-height: 1.65;
-      background: linear-gradient(180deg, #fff5f6 0%, var(--bg-soft) 280px, var(--bg-soft) 100%);
+      background: linear-gradient(180deg, #eff6ff 0%, var(--bg-soft) 280px, var(--bg-soft) 100%);
       color: #1f2937;
       -webkit-font-smoothing: antialiased;
     }
@@ -54,8 +56,8 @@
       background-color: #ffffff;
     }
     .btn-outline-primary:hover, .btn-outline-primary:focus {
-      background-color: var(--red-soft);
-      border-color: var(--primary);
+      background-color: var(--tint-soft);
+      border-color: var(--accent);
       color: var(--primary-dark);
     }
     .nav-pills .nav-link.active {
@@ -78,13 +80,13 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, #9e3b49 0%, #c95b6b 55%, #fffafb 100%);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent) 100%);
       color: #fff;
       border: 1.5px solid var(--gray-border);
-      border-top: 6px solid var(--primary);
+      border-top: 6px solid var(--accent);
       border-radius: clamp(14px, 2.5vw, 20px);
       padding: clamp(1.15rem, 3.5vw, 2.35rem);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
     .hero h1 {
@@ -94,14 +96,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
       letter-spacing: -0.01em;
-      text-shadow: 0 1px 2px rgba(125, 40, 52, 0.25);
     }
 
     .hero .hero-note {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.96);
       color: #1f2937;
       border: 1px solid var(--gray-border);
-      border-left: 4px solid var(--primary);
+      border-left: 4px solid var(--accent);
     }
 
     .hero-top {
@@ -131,7 +132,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
     }
 
     .school-logo-img {
@@ -145,7 +146,7 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), #e11d48);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #ffffff;
       font-family: 'Prompt', 'Sarabun', sans-serif;
       font-weight: 700;
@@ -195,7 +196,7 @@
     }
 
     .q-block {
-      background: linear-gradient(180deg, #ffffff 0%, #fffafb 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
       border: 1px solid var(--gray-border);
       border-radius: 14px;
       padding: clamp(0.9rem, 2.4vw, 1.35rem);
@@ -217,13 +218,13 @@
     }
 
     .option-tile:hover {
-      border-color: var(--primary);
-      background: var(--red-soft);
+      border-color: var(--accent);
+      background: var(--tint-soft);
     }
 
     .option-tile:has(.form-check-input:checked) {
       border-color: var(--primary);
-      background: #fce7eb;
+      background: var(--tint-selected);
       box-shadow: inset 0 0 0 1px var(--primary);
     }
 
@@ -253,7 +254,7 @@
       gap: 0.75rem;
       padding: 0.95rem 1.15rem;
       border-radius: 12px;
-      background: var(--red-soft);
+      background: var(--tint-soft);
       border: 1px solid var(--gray-border);
       color: var(--primary-dark);
       font-weight: 600;
@@ -484,7 +485,7 @@
       </div>
       <h1 class="fw-bold mb-3">แบบสอบถามความต้องการเรียนต่อ</h1>
       <div class="hero-note rounded-3 p-3 small">
-        <div class="fw-semibold mb-1" style="color:var(--primary-dark)">คำชี้แจง</div>
+        <div class="fw-semibold mb-1" style="color:var(--primary)">คำชี้แจง</div>
         <ol class="mb-0 ps-3">
           <li>แบบสอบถามนี้ต้องการสอบถามนักเรียน ชั้น ม.3 ปีการศึกษา 2569 ถึงความต้องการเรียนต่อ หลังจบการศึกษานี้แล้ว</li>
           <li>แบบสอบถามนี้ต้องการใช้ผลความต้องการของนักเรียน เพื่อโรงเรียนจะได้เตรียมการวางแผนการรับนักเรียน ปีการศึกษา 2570</li>
@@ -800,8 +801,8 @@
     ];
 
     const PALETTE = [
-      '#a83e4d','#2563eb','#0d9488','#d97706','#7c3aed',
-      '#0284c7','#16a34a','#db2777','#4f46e5','#64748b'
+      '#1e3a8a','#0284c7','#0d9488','#d97706','#7c3aed',
+      '#16a34a','#db2777','#4f46e5','#e11d48','#64748b'
     ];
 
     const charts = {};
@@ -1133,7 +1134,7 @@
             <tr>
               <td class="fw-bold table-light text-center">รวมทั้งหมด</td>
               ${footerCells}
-              <td class="text-center fw-bold" style="background:var(--red-soft);color:var(--primary-dark)">${grandTotal}</td>
+              <td class="text-center fw-bold" style="background:var(--tint-selected);color:var(--primary-dark)">${grandTotal}</td>
             </tr>
           </tfoot>
         </table>`;
