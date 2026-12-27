@@ -107,7 +107,7 @@
 
     .hero-top {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
@@ -157,24 +157,33 @@
     }
 
     #staffControls {
-      width: 100%;
+      width: auto;
+      flex-shrink: 0;
     }
 
     #staffControls .btn {
-      width: 100%;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
       border-color: var(--gray-border);
+      font-size: 1.05rem;
     }
 
     @media (min-width: 576px) {
-      #staffControls {
-        width: auto;
+      .hero-top {
+        flex-wrap: wrap;
       }
       #staffControls .btn {
         width: auto;
+        height: auto;
+        padding: 0.5rem 0.95rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
       }
     }
 
@@ -473,13 +482,13 @@
           <div class="small fw-semibold text-nowrap">โรงเรียนพิมานพิทยาสรรค์</div>
         </div>
         <div id="staffControls">
-          <button type="button" class="btn btn-sm btn-light fw-semibold px-3 py-2" id="openReportBtn" onclick="openPasscodeModal()" title="รายงานสรุปผล (สำหรับเจ้าหน้าที่)">
+          <button type="button" class="btn btn-sm btn-light fw-semibold" id="openReportBtn" onclick="openPasscodeModal()" aria-label="รายงานสรุปผล (สำหรับเจ้าหน้าที่)" title="รายงานสรุปผล (สำหรับเจ้าหน้าที่)">
             <i class="bi bi-bar-chart-line-fill" style="color:var(--primary)"></i>
-            <span>รายงานสรุปผล</span>
+            <span class="d-none d-sm-inline">รายงานสรุปผล</span>
           </button>
-          <button type="button" class="btn btn-sm btn-light fw-semibold px-3 py-2 d-none" id="lockReportBtn" onclick="lockReport()" title="ออกจากโหมดรายงาน">
+          <button type="button" class="btn btn-sm btn-light fw-semibold d-none" id="lockReportBtn" onclick="lockReport()" aria-label="ออกจากโหมดรายงาน" title="ออกจากโหมดรายงาน">
             <i class="bi bi-box-arrow-right" style="color:var(--primary)"></i>
-            <span>ออกจากโหมดรายงาน</span>
+            <span class="d-none d-sm-inline">ออกจากโหมดรายงาน</span>
           </button>
         </div>
       </div>
@@ -729,7 +738,7 @@
           <div class="success-badge-icon mb-3"><i class="bi bi-check-lg"></i></div>
           <h2 class="h5 fw-bold mb-2" id="successModalTitle">ส่งแบบสอบถามสำเร็จ</h2>
           <p class="text-secondary mb-4" id="successModalMessage">
-            บันทึกข้อมูลลงระบบเรียบร้อยแล้ว 
+            บันทึกข้อมูลลงระบบเรียบร้อยแล้ว
           </p>
           <button type="button" class="btn btn-primary px-5 py-2 fw-semibold rounded-pill" data-bs-dismiss="modal">
             ตกลง
@@ -1016,7 +1025,7 @@
           endEarly ? 'ส่งแบบสอบถามเรียบร้อยแล้ว' : 'ส่งแบบสอบถามสำเร็จ',
           endEarly
             ? `บันทึกข้อมูลเรียบร้อยแล้ว (จบแบบสอบถามตามเงื่อนไขข้อ 4: ${nextPlan} ขอบคุณค่ะ)`
-            : 'บันทึกข้อมูลลงระบบเรียบร้อยแล้ว ขอบคุณสำหรับความร่วมมือค่ะ'
+            : 'บันทึกข้อมูลลงระบบเรียบร้อยแล้ว'
         );
       } catch (err) {
         showAlert('danger', 'เกิดข้อผิดพลาดในการส่งข้อมูล: ' + escapeHtml(err.message));
