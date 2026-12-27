@@ -2,70 +2,264 @@
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>แบบสอบถามความต้องการเรียนต่อ — โรงเรียนพิมานพิทยาสรรค์</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --primary: #143d73;
       --accent: #2563eb;
       --bg-soft: #f1f5f9;
+      --border-soft: #e2e8f0;
     }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Sarabun', 'Prompt', sans-serif;
+      font-size: clamp(0.96rem, 0.35vw + 0.9rem, 1.06rem);
+      line-height: 1.65;
       background: var(--bg-soft);
       color: #1e293b;
+      -webkit-font-smoothing: antialiased;
     }
-    h1, h2, h3, .nav-link, .btn {
+
+    h1, h2, h3, .nav-link, .btn, .modal-title {
       font-family: 'Prompt', 'Sarabun', sans-serif;
     }
+
+    .app-container {
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
+      padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+      padding-block: clamp(1rem, 3.5vw, 2.5rem);
+    }
+
     .hero {
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
-      border-radius: 18px;
-      border-top: 8px solid #0f294d;
+      border-radius: clamp(14px, 2.5vw, 20px);
+      border-top: 7px solid #0f294d;
+      padding: clamp(1.25rem, 3.5vw, 2.5rem);
     }
-    .card-surface {
-      border: 0;
-      border-radius: 16px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+
+    .hero h1 {
+      font-size: clamp(1.3rem, 2.6vw, 2rem);
+      line-height: 1.3;
     }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    #staffControls {
+      width: 100%;
+    }
+
+    #staffControls .btn {
+      width: 100%;
+    }
+
+    @media (min-width: 576px) {
+      #staffControls {
+        width: auto;
+      }
+      #staffControls .btn {
+        width: auto;
+      }
+    }
+
+    .card-surface, .summary-q-card {
+      border: 1px solid var(--border-soft);
+      border-radius: clamp(12px, 2vw, 18px);
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      min-width: 0;
+    }
+
     .q-block {
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 1.15rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: clamp(0.9rem, 2.4vw, 1.35rem);
+      min-width: 0;
     }
-    .summary-q-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
+
+    .option-tile {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
       background: #fff;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      width: 100%;
     }
-    .chart-box-bar { position: relative; height: 270px; }
-    .chart-box-doughnut { position: relative; height: 260px; max-width: 340px; margin: 0 auto; }
-    .chart-box-h { position: relative; height: 320px; }
-    .stat-num { font-size: 2.2rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
-    .crosstab-table th, .crosstab-table td { white-space: nowrap; }
+
+    .option-tile:hover {
+      border-color: var(--accent);
+      background: #f0f6ff;
+    }
+
+    .option-tile:has(.form-check-input:checked) {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .option-tile .form-check-input {
+      float: none;
+      margin: 0.2rem 0 0 0;
+      flex-shrink: 0;
+      width: 1.15em;
+      height: 1.15em;
+    }
+
+    .option-tile .form-check-label {
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+      line-height: 1.45;
+    }
+
+    .sending-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.95rem 1.15rem;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    .success-badge-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+    }
+
+    #staffTabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 0.25rem;
+    }
+    #staffTabs::-webkit-scrollbar {
+      display: none;
+    }
+    #staffTabs .nav-link {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stat-num {
+      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .chart-box-bar {
+      position: relative;
+      height: clamp(220px, 38vw, 310px);
+      width: 100%;
+    }
+
+    .chart-box-doughnut {
+      position: relative;
+      height: clamp(220px, 42vw, 280px);
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .chart-box-h {
+      position: relative;
+      height: clamp(260px, 52vw, 380px);
+      width: 100%;
+    }
+
+    .crosstab-table th,
+    .crosstab-table td {
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .crosstab-table th:first-child,
+    .crosstab-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #f8fafc;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .crosstab-table thead th:first-child,
+    .crosstab-table tfoot td:first-child {
+      z-index: 3;
+      background: #eef2f7;
+    }
+
+    .action-bar .btn {
+      flex: 1 1 auto;
+    }
+    @media (min-width: 576px) {
+      .action-bar .btn {
+        flex: 0 0 auto;
+      }
+    }
+
+    @media print {
+      body { background: #fff; }
+      #staffControls, #staffTabs, .action-bar, .btn { display: none !important; }
+      .card-surface, .summary-q-card, .hero { box-shadow: none !important; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
-  <div class="container py-4 py-md-5" style="max-width: 1080px;">
-    <div class="hero p-4 p-md-5 mb-4 shadow-sm">
-      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-        <div class="small opacity-75">โรงเรียนพิมานพิทยาสรรค์</div>
+  <div class="app-container">
+    <div class="hero mb-4 shadow-sm">
+      <div class="hero-top">
+        <div class="small opacity-90 fw-medium">โรงเรียนพิมานพิทยาสรรค์</div>
         <div id="staffControls">
-          <button type="button" class="btn btn-sm btn-light fw-semibold px-3" id="openReportBtn" onclick="openPasscodeModal()">
+          <button type="button" class="btn btn-sm btn-light fw-semibold px-3 py-2" id="openReportBtn" onclick="openPasscodeModal()">
             รายงานสรุปผล (สำหรับเจ้าหน้าที่)
           </button>
-          <button type="button" class="btn btn-sm btn-outline-light fw-semibold px-3 d-none" id="lockReportBtn" onclick="lockReport()">
+          <button type="button" class="btn btn-sm btn-outline-light fw-semibold px-3 py-2 d-none" id="lockReportBtn" onclick="lockReport()">
             ออกจากโหมดรายงาน
           </button>
         </div>
       </div>
-      <h1 class="h3 fw-bold mb-3">แบบสอบถามความต้องการเรียนต่อ</h1>
+      <h1 class="fw-bold mb-3">แบบสอบถามความต้องการเรียนต่อ</h1>
       <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
         <div class="fw-semibold mb-1">คำชี้แจง</div>
         <ol class="mb-0 ps-3">
@@ -98,9 +292,9 @@
     <div class="tab-content">
       <!-- หน้าแบบสอบถาม (ค่าเริ่มต้นสำหรับผู้ตอบ) -->
       <div class="tab-pane fade show active" id="pane-survey">
-        <div class="card card-surface p-4 p-md-5">
-          <div id="alertArea"></div>
-          <form id="surveyForm" class="d-grid gap-4">
+        <div class="card-surface p-3 p-sm-4 p-md-5">
+          <div id="alertArea" class="mb-3"></div>
+          <form id="surveyForm" class="d-grid gap-3 gap-md-4">
             <div class="q-block">
               <label class="form-label fw-bold mb-2">1. ชั้นเรียนปัจจุบันของนักเรียน <span class="text-danger">*</span></label>
               <div class="row g-2" id="classroomGroup"></div>
@@ -108,14 +302,18 @@
 
             <div class="q-block">
               <label class="form-label fw-bold mb-2">2. เพศ <span class="text-danger">*</span></label>
-              <div class="d-flex flex-wrap gap-4">
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="gender" id="g_male" value="ชาย" required>
-                  <label class="form-check-label" for="g_male">ชาย</label>
+              <div class="row g-2">
+                <div class="col-6 col-sm-4 col-md-3">
+                  <label class="option-tile" for="g_male">
+                    <input class="form-check-input" type="radio" name="gender" id="g_male" value="ชาย" required>
+                    <span class="form-check-label">ชาย</span>
+                  </label>
                 </div>
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="gender" id="g_female" value="หญิง" required>
-                  <label class="form-check-label" for="g_female">หญิง</label>
+                <div class="col-6 col-sm-4 col-md-3">
+                  <label class="option-tile" for="g_female">
+                    <input class="form-check-input" type="radio" name="gender" id="g_female" value="หญิง" required>
+                    <span class="form-check-label">หญิง</span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -127,7 +325,7 @@
 
             <div class="q-block">
               <label class="form-label fw-bold mb-2">4. ความต้องการเรียนต่อหลังจากจบชั้น ม.3 <span class="text-danger">*</span></label>
-              <div class="d-grid gap-2" id="nextPlanGroup"></div>
+              <div class="row g-2" id="nextPlanGroup"></div>
               <div id="earlyEndNotice" class="alert alert-info mt-3 mb-0 d-none small">
                 คุณเลือก <strong>"ไม่เรียนต่อ, ออกทำงาน"</strong> เมื่อกดส่งแบบสอบถามจะถือว่าจบแบบสอบถามทันที (ไม่ต้องตอบข้อ 5)
               </div>
@@ -138,9 +336,12 @@
               <div class="row g-2" id="backupGroup"></div>
             </div>
 
-            <div class="d-flex flex-wrap gap-2 pt-2">
-              <button type="submit" class="btn btn-primary px-4 py-2" id="submitBtn">ส่งแบบสอบถาม</button>
-              <button type="button" class="btn btn-outline-secondary px-4 py-2" onclick="resetForm()">ล้างข้อมูล</button>
+            <div class="action-bar d-flex flex-wrap gap-2 pt-1">
+              <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2" id="submitBtn">
+                <span class="spinner-border spinner-border-sm d-none" id="submitSpinner" role="status" aria-hidden="true"></span>
+                <span id="submitBtnText">ส่งแบบสอบถาม</span>
+              </button>
+              <button type="button" class="btn btn-outline-secondary px-4 py-2" id="resetBtn" onclick="resetForm()">ล้างข้อมูล</button>
             </div>
           </form>
         </div>
@@ -148,26 +349,41 @@
 
       <!-- หน้ารายงานสรุป (เข้าถึงได้หลังยืนยันรหัสผ่าน) -->
       <div class="tab-pane fade" id="pane-summary">
-        <div class="card card-surface p-4 mb-4">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="card-surface p-3 p-md-4 mb-4">
+          <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
             <div>
               <div class="text-muted small">จำนวนการตอบกลับทั้งหมด</div>
               <div class="stat-num"><span id="totalCount">0</span> <span class="fs-6 fw-normal text-secondary">คำตอบ</span></div>
               <div class="text-muted small mt-1" id="lastUpdated">รอการโหลดข้อมูล</div>
             </div>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="action-bar d-flex flex-wrap gap-2">
               <button class="btn btn-outline-primary" onclick="loadSummary()">รีเฟรชข้อมูล</button>
               <button class="btn btn-success" onclick="exportCsv()">ดาวน์โหลด CSV</button>
+              <button class="btn btn-outline-secondary" onclick="window.print()">พิมพ์ / PDF</button>
             </div>
           </div>
         </div>
 
+        <!-- ตารางสรุปความต้องการเรียนต่อทั้งหมด (ไม่แยกห้องเรียน) -->
+        <div class="summary-q-card p-3 p-md-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h6 fw-bold mb-1">ตารางสรุปความต้องการเรียนต่อทั้งหมด (ภาพรวมทุกระดับชั้น)</h2>
+              <div class="text-muted small" id="metaAllNextPlan">0 คำตอบ</div>
+            </div>
+            <span class="badge text-bg-info text-dark">ภาพรวมทั้งหมด</span>
+          </div>
+          <div class="table-responsive" id="allNextPlanTable">
+            <div class="text-muted small py-3">กำลังโหลดตารางสรุป...</div>
+          </div>
+        </div>
+
         <!-- ตารางไขว้: ห้องเรียน x ความต้องการเรียนต่อ -->
-        <div class="summary-q-card p-4 mb-4">
+        <div class="summary-q-card p-3 p-md-4 mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h2 class="h6 fw-bold mb-1">ตารางสรุปแยกตามห้องเรียน (ม.3/1 – ม.3/9) เทียบกับความต้องการเรียนต่อ</h2>
-              <div class="text-muted small">สำหรับวางแผนการรับนักเรียน ปีการศึกษา 2570</div>
+              <div class="text-muted small">สำหรับวางแผนการรับนักเรียน ปีการศึกษา 2570 (เลื่อนซ้าย-ขวาได้บนมือถือ)</div>
             </div>
             <span class="badge text-bg-primary">Cross-tab</span>
           </div>
@@ -177,61 +393,61 @@
         </div>
 
         <div class="d-grid gap-4">
-          <div class="summary-q-card p-4">
-            <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="summary-q-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
               <div>
                 <h2 class="h6 fw-bold mb-1">1. ชั้นเรียนปัจจุบันของนักเรียน</h2>
                 <div class="text-muted small" id="metaClassroom">0 คำตอบ</div>
               </div>
-              <span class="badge text-bg-light border">กราฟแท่ง</span>
+              <span class="badge text-bg-light border flex-shrink-0">กราฟแท่ง</span>
             </div>
             <div class="chart-box-bar mb-3"><canvas id="chartClassroom"></canvas></div>
             <div id="tableClassroom"></div>
           </div>
 
-          <div class="summary-q-card p-4">
-            <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="summary-q-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
               <div>
                 <h2 class="h6 fw-bold mb-1">2. เพศ</h2>
                 <div class="text-muted small" id="metaGender">0 คำตอบ</div>
               </div>
-              <span class="badge text-bg-light border">กราฟโดนัท</span>
+              <span class="badge text-bg-light border flex-shrink-0">กราฟโดนัท</span>
             </div>
             <div class="chart-box-doughnut mb-3"><canvas id="chartGender"></canvas></div>
             <div id="tableGender"></div>
           </div>
 
-          <div class="summary-q-card p-4">
-            <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="summary-q-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
               <div>
                 <h2 class="h6 fw-bold mb-1">3. ที่อยู่ตามภูมิลำเนา</h2>
                 <div class="text-muted small" id="metaDomicile">0 คำตอบ</div>
               </div>
-              <span class="badge text-bg-light border">กราฟแท่งแนวนอน</span>
+              <span class="badge text-bg-light border flex-shrink-0">กราฟแท่งแนวนอน</span>
             </div>
             <div class="chart-box-h mb-3"><canvas id="chartDomicile"></canvas></div>
             <div id="tableDomicile"></div>
           </div>
 
-          <div class="summary-q-card p-4">
-            <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="summary-q-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
               <div>
                 <h2 class="h6 fw-bold mb-1">4. ความต้องการเรียนต่อหลังจากจบชั้น ม.3</h2>
                 <div class="text-muted small" id="metaNextPlan">0 คำตอบ</div>
               </div>
-              <span class="badge text-bg-light border">กราฟแท่งแนวนอน</span>
+              <span class="badge text-bg-light border flex-shrink-0">กราฟแท่งแนวนอน</span>
             </div>
             <div class="chart-box-h mb-3"><canvas id="chartNextPlan"></canvas></div>
             <div id="tableNextPlan"></div>
           </div>
 
-          <div class="summary-q-card p-4">
-            <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="summary-q-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
               <div>
                 <h2 class="h6 fw-bold mb-1">5. โรงเรียนสำรอง</h2>
                 <div class="text-muted small" id="metaBackupSchool">0 คำตอบ</div>
               </div>
-              <span class="badge text-bg-light border">กราฟแท่งแนวนอน</span>
+              <span class="badge text-bg-light border flex-shrink-0">กราฟแท่งแนวนอน</span>
             </div>
             <div class="chart-box-h mb-3"><canvas id="chartBackupSchool"></canvas></div>
             <div id="tableBackupSchool"></div>
@@ -241,13 +457,13 @@
 
       <!-- คำตอบรายบุคคล -->
       <div class="tab-pane fade" id="pane-responses">
-        <div class="card card-surface p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="card-surface p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h6 fw-bold mb-0">รายการคำตอบรายบุคคล</h2>
             <button class="btn btn-sm btn-outline-primary" onclick="loadSummary()">รีเฟรช</button>
           </div>
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 small">
+            <table class="table table-hover align-middle mb-0 small text-nowrap">
               <thead class="table-light">
                 <tr>
                   <th>วันเวลาที่บันทึก</th>
@@ -268,9 +484,27 @@
     </div>
   </div>
 
+  <!-- Modal แจ้งส่งแบบสอบถามสำเร็จ -->
+  <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mx-auto px-2" style="max-width: 420px;">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+        <div class="modal-body text-center p-4 p-sm-5">
+          <div class="success-badge-icon mb-3">&#10003;</div>
+          <h2 class="h5 fw-bold mb-2" id="successModalTitle">ส่งแบบสอบถามสำเร็จ</h2>
+          <p class="text-secondary mb-4" id="successModalMessage">
+            บันทึกข้อมูลลงระบบเรียบร้อยแล้ว ขอบคุณสำหรับความร่วมมือค่ะ
+          </p>
+          <button type="button" class="btn btn-primary px-5 py-2 fw-semibold rounded-pill" data-bs-dismiss="modal">
+            ตกลง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal กรอกรหัสผ่านสำหรับรายงานสรุป -->
   <div class="modal fade" id="passcodeModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-dialog modal-dialog-centered modal-sm mx-auto px-2">
       <div class="modal-content border-0 shadow">
         <form id="passcodeForm">
           <div class="modal-header">
@@ -323,6 +557,11 @@
     ];
     const QUIT_VALUE = 'ไม่เรียนต่อ, ออกทำงาน';
 
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
     const PALETTE = [
       '#2563eb','#0ea5e9','#10b981','#f59e0b','#8b5cf6',
       '#ec4899','#14b8a6','#f97316','#6366f1','#64748b'
@@ -332,6 +571,7 @@
     let latestRecords = [];
     let isStaffUnlocked = false;
     const passcodeModal = new bootstrap.Modal(document.getElementById('passcodeModal'));
+    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
 
     function openPasscodeModal() {
       document.getElementById('passcodeInput').value = '';
@@ -373,20 +613,20 @@
         const val = valueMapper ? valueMapper(label) : label;
         const id = `${name}_${idx}`;
         return `<div class="${colClass}">
-          <div class="form-check">
+          <label class="option-tile" for="${id}">
             <input class="form-check-input" type="radio" name="${name}" id="${id}" value="${escapeAttr(val)}" ${isRequired ? 'required' : ''}>
-            <label class="form-check-label" for="${id}">${escapeHtml(label)}</label>
-          </div>
+            <span class="form-check-label">${escapeHtml(label)}</span>
+          </label>
         </div>`;
       }).join('');
     }
 
     renderRadios('classroomGroup', 'classroom', CLASSROOMS, 'col-6 col-sm-4 col-md-3', true);
     renderRadios('domicileGroup', 'domicile', DOMICILES, 'col-6 col-sm-4 col-md-3', true);
-    renderRadios('nextPlanGroup', 'next_plan', NEXT_PLANS_LABELS, 'col-12', true, (label) =>
+    renderRadios('nextPlanGroup', 'next_plan', NEXT_PLANS_LABELS, 'col-12 col-lg-6', true, (label) =>
       label.startsWith(QUIT_VALUE) ? QUIT_VALUE : label
     );
-    renderRadios('backupGroup', 'backup_school', BACKUP_SCHOOLS, 'col-12 col-sm-6', true);
+    renderRadios('backupGroup', 'backup_school', BACKUP_SCHOOLS, 'col-12 col-sm-6 col-lg-4', true);
 
     const backupSection = document.getElementById('backupSection');
     const earlyEndNotice = document.getElementById('earlyEndNotice');
@@ -410,12 +650,43 @@
       document.querySelectorAll('input[name="backup_school"]').forEach(b => b.required = true);
     }
 
+    function setFormSubmitting(isSubmitting) {
+      const btn = document.getElementById('submitBtn');
+      const spinner = document.getElementById('submitSpinner');
+      const btnText = document.getElementById('submitBtnText');
+      const resetBtn = document.getElementById('resetBtn');
+      const alertArea = document.getElementById('alertArea');
+
+      btn.disabled = isSubmitting;
+      resetBtn.disabled = isSubmitting;
+      spinner.classList.toggle('d-none', !isSubmitting);
+      btnText.textContent = isSubmitting ? 'กำลังส่งแบบสอบถาม...' : 'ส่งแบบสอบถาม';
+
+      document.querySelectorAll('#surveyForm input').forEach(inp => {
+        inp.disabled = isSubmitting;
+      });
+
+      if (isSubmitting) {
+        alertArea.innerHTML = `
+          <div class="sending-banner" role="status" aria-live="polite">
+            <span class="spinner-border spinner-border-sm text-primary flex-shrink-0" aria-hidden="true"></span>
+            <span>กำลังส่งแบบสอบถาม... กรุณารอสักครู่</span>
+          </div>`;
+      }
+    }
+
     function showAlert(type, msg) {
       document.getElementById('alertArea').innerHTML =
         `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
           ${msg}
           <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>`;
+    }
+
+    function showSuccessModal(title, message) {
+      document.getElementById('successModalTitle').textContent = title;
+      document.getElementById('successModalMessage').textContent = message;
+      successModal.show();
     }
 
     document.getElementById('surveyForm').addEventListener('submit', async (e) => {
@@ -435,9 +706,7 @@
         'โรงเรียนสำรอง': isQuit ? '' : (document.querySelector('input[name="backup_school"]:checked')?.value || '')
       };
 
-      const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.textContent = 'กำลังบันทึก...';
+      setFormSubmitting(true);
 
       try {
         await fetch(GAS_WEB_APP_URL, {
@@ -446,18 +715,18 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        showAlert(
-          'success',
+        document.getElementById('alertArea').innerHTML = '';
+        resetForm();
+        showSuccessModal(
+          isQuit ? 'ส่งแบบสอบถามเรียบร้อยแล้ว' : 'ส่งแบบสอบถามสำเร็จ',
           isQuit
             ? 'บันทึกข้อมูลเรียบร้อยแล้ว (จบแบบสอบถามตามเงื่อนไขข้อ 4 ขอบคุณค่ะ)'
-            : 'บันทึกข้อมูลเรียบร้อยแล้ว ขอบคุณค่ะ'
+            : 'บันทึกข้อมูลลงระบบเรียบร้อยแล้ว ขอบคุณสำหรับความร่วมมือค่ะ'
         );
-        resetForm();
       } catch (err) {
         showAlert('danger', 'เกิดข้อผิดพลาดในการส่งข้อมูล: ' + escapeHtml(err.message));
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'ส่งแบบสอบถาม';
+        setFormSubmitting(false);
       }
     });
 
@@ -469,6 +738,62 @@
       return keys
         .filter(k => preferredOrder ? (k in map) : true)
         .map(k => [k, Number(map[k] || 0)]);
+    }
+
+    function renderAllNextPlanTable(byNextPlan, total) {
+      const container = document.getElementById('allNextPlanTable');
+      const entries = buildEntries(byNextPlan, NEXT_PLANS_ORDER);
+      const sumVal = entries.reduce((acc, [, v]) => acc + v, 0);
+      const baseTotal = total || sumVal || 0;
+
+      document.getElementById('metaAllNextPlan').textContent = `${sumVal.toLocaleString('th-TH')} คำตอบ`;
+
+      if (!entries.length) {
+        container.innerHTML = '<div class="text-muted small py-3">ยังไม่มีข้อมูล</div>';
+        return;
+      }
+
+      const rowsHtml = entries.map(([label, count], idx) => {
+        const pct = baseTotal ? ((count / baseTotal) * 100).toFixed(1) : '0.0';
+        const color = PALETTE[idx % PALETTE.length];
+        return `
+          <tr>
+            <td>
+              <div class="d-flex align-items-center">
+                <span class="d-inline-block rounded-circle me-2 flex-shrink-0" style="width:10px;height:10px;background:${color}"></span>
+                <span>${escapeHtml(label)}</span>
+              </div>
+            </td>
+            <td class="text-end fw-semibold text-nowrap">${count.toLocaleString('th-TH')}</td>
+            <td class="text-end text-muted text-nowrap" style="width:90px;">${pct}%</td>
+            <td style="min-width:140px;width:28%;">
+              <div class="progress" style="height:8px;">
+                <div class="progress-bar" style="width:${pct}%;background:${color}"></div>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>ความต้องการเรียนต่อ</th>
+              <th class="text-end">จำนวน (คน)</th>
+              <th class="text-end">สัดส่วน</th>
+              <th>กราฟสัดส่วน</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot class="table-light">
+            <tr>
+              <td class="fw-bold">รวมทั้งหมด</td>
+              <td class="text-end fw-bold">${sumVal.toLocaleString('th-TH')}</td>
+              <td class="text-end fw-bold">100.0%</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>`;
     }
 
     function renderCrossTab(matrix) {
@@ -543,6 +868,7 @@
       const colors = labels.map((_, i) => PALETTE[i % PALETTE.length]);
       const isHorizontal = type === 'bar-h';
       const chartType = type === 'doughnut' ? 'doughnut' : 'bar';
+      const isNarrow = window.innerWidth < 576;
 
       charts[canvasId] = new Chart(ctx, {
         type: chartType,
@@ -561,10 +887,16 @@
           responsive: true,
           maintainAspectRatio: false,
           indexAxis: isHorizontal ? 'y' : 'x',
-          plugins: { legend: { display: chartType === 'doughnut', position: 'right' } },
+          plugins: {
+            legend: {
+              display: chartType === 'doughnut',
+              position: isNarrow ? 'bottom' : 'right',
+              labels: { boxWidth: 12, font: { size: isNarrow ? 11 : 12 } }
+            }
+          },
           scales: chartType === 'bar' ? {
-            x: { beginAtZero: true, ticks: { precision: 0 } },
-            y: { beginAtZero: true, ticks: { precision: 0 } }
+            x: { beginAtZero: true, ticks: { precision: 0, maxRotation: isNarrow ? 45 : 0, font: { size: isNarrow ? 10 : 12 } } },
+            y: { beginAtZero: true, ticks: { precision: 0, font: { size: isNarrow ? 10 : 12 } } }
           } : {}
         }
       });
@@ -572,11 +904,11 @@
       const baseTotal = total || sumVal || 0;
       const rowsHtml = entries.map(([label, count], idx) => {
         const pct = baseTotal ? ((count / baseTotal) * 100).toFixed(1) : '0.0';
-        const dot = `<span class="d-inline-block rounded-circle me-2" style="width:10px;height:10px;background:${colors[idx]}"></span>`;
+        const dot = `<span class="d-inline-block rounded-circle me-2 flex-shrink-0" style="width:10px;height:10px;background:${colors[idx]}"></span>`;
         return `<tr>
-          <td>${dot}${escapeHtml(label)}</td>
-          <td class="text-end fw-semibold">${count.toLocaleString('th-TH')}</td>
-          <td class="text-end text-muted" style="width:120px;">${pct}%</td>
+          <td class="d-flex align-items-center">${dot}<span>${escapeHtml(label)}</span></td>
+          <td class="text-end fw-semibold text-nowrap">${count.toLocaleString('th-TH')}</td>
+          <td class="text-end text-muted text-nowrap" style="width:90px;">${pct}%</td>
         </tr>`;
       }).join('');
 
@@ -602,6 +934,7 @@
         document.getElementById('totalCount').textContent = total.toLocaleString('th-TH');
         document.getElementById('lastUpdated').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
 
+        renderAllNextPlanTable(data.byNextPlan, total);
         renderCrossTab(data.byClassroomPlan);
 
         renderQuestionSummary({
@@ -629,7 +962,7 @@
         const tbody = document.getElementById('recentRows');
         tbody.innerHTML = latestRecords.length ? latestRecords.map(r => `
           <tr>
-            <td class="text-nowrap">${escapeHtml(r['วันเวลาที่บันทึก'] || '')}</td>
+            <td>${escapeHtml(formatThaiDate(r['วันเวลาที่บันทึก'] || ''))}</td>
             <td>${escapeHtml(r['ชั้นเรียนปัจจุบัน'] || '')}</td>
             <td>${escapeHtml(r['เพศ'] || '')}</td>
             <td>${escapeHtml(r['ที่อยู่ตามภูมิลำเนา'] || '')}</td>
@@ -642,6 +975,36 @@
       }
     }
 
+    function formatThaiDate(value) {
+      if (!value) return '';
+      const raw = String(value).trim();
+      const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/);
+      let dt;
+      if (match) {
+        const [, yr, mo, dy, hr = '00', min = '00', sec = '00', tz] = match;
+        if (!raw.includes('T') && !raw.includes(' ')) {
+          return `วันที่ ${Number(dy)} ${THAI_MONTHS[Number(mo) - 1]} ${Number(yr) + 543}`;
+        }
+        const offset = tz
+          ? (tz === 'Z' ? 'Z' : (tz.includes(':') ? tz : `${tz.slice(0, 3)}:${tz.slice(3)}`))
+          : '+07:00';
+        dt = new Date(`${yr}-${mo}-${dy}T${hr}:${min}:${sec}${offset}`);
+      } else {
+        dt = new Date(raw);
+      }
+      if (isNaN(dt)) return raw;
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Bangkok',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(dt);
+      const y = Number(parts.find(p => p.type === 'year').value);
+      const m = Number(parts.find(p => p.type === 'month').value) - 1;
+      const d = Number(parts.find(p => p.type === 'day').value);
+      return `วันที่ ${d} ${THAI_MONTHS[m]} ${y + 543}`;
+    }
+
     function exportCsv() {
       if (!latestRecords.length) {
         alert('ยังไม่มีข้อมูลสำหรับส่งออก');
@@ -649,7 +1012,10 @@
       }
       const cols = ['วันเวลาที่บันทึก','ชั้นเรียนปัจจุบัน','เพศ','ที่อยู่ตามภูมิลำเนา','ความต้องการเรียนต่อ','โรงเรียนสำรอง'];
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const csv = '\uFEFF' + [cols.map(esc).join(','), ...latestRecords.map(r => cols.map(c => esc(r[c])).join(','))].join('\n');
+      const csv = '\uFEFF' + [
+        cols.map(esc).join(','),
+        ...latestRecords.map(r => cols.map(c => esc(c === 'วันเวลาที่บันทึก' ? formatThaiDate(r[c]) : r[c])).join(','))
+      ].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
