@@ -750,7 +750,12 @@
           </div>
           <div class="modal-body">
             <label for="passcodeInput" class="form-label small">กรอกรหัสผ่านเพื่อเปิดรายงานสรุป</label>
-            <input type="password" class="form-control" id="passcodeInput" required autocomplete="off" placeholder="รหัสผ่าน">
+            <div class="input-group">
+              <input type="password" class="form-control" id="passcodeInput" required autocomplete="off" placeholder="รหัสผ่าน">
+              <button class="btn btn-outline-secondary" type="button" id="togglePasscodeBtn" onclick="togglePasscodeVisibility()" aria-label="แสดงรหัสผ่าน" title="แสดง/ซ่อนรหัสผ่าน" style="border-color:var(--gray-border)">
+                <i class="bi bi-eye" id="togglePasscodeIcon"></i>
+              </button>
+            </div>
             <div class="text-danger small mt-2 d-none" id="passcodeError">รหัสผ่านไม่ถูกต้อง</div>
           </div>
           <div class="modal-footer">
@@ -835,8 +840,23 @@
       loadSummary();
     }
 
+    function setPasscodeVisibility(visible) {
+      const input = document.getElementById('passcodeInput');
+      const icon = document.getElementById('togglePasscodeIcon');
+      const btn = document.getElementById('togglePasscodeBtn');
+      input.type = visible ? 'text' : 'password';
+      icon.className = visible ? 'bi bi-eye-slash' : 'bi bi-eye';
+      btn.setAttribute('aria-label', visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+    }
+
+    function togglePasscodeVisibility() {
+      const input = document.getElementById('passcodeInput');
+      setPasscodeVisibility(input.type === 'password');
+    }
+
     function openPasscodeModal() {
       document.getElementById('passcodeInput').value = '';
+      setPasscodeVisibility(false);
       document.getElementById('passcodeError').classList.add('d-none');
       passcodeModal.show();
       setTimeout(() => document.getElementById('passcodeInput').focus(), 200);
