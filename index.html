@@ -204,6 +204,28 @@
       min-width: 0;
     }
 
+    .closed-box {
+      border: 1px solid var(--gray-border);
+      border-left: 5px solid var(--primary);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--tint-soft) 100%);
+      padding: clamp(1.35rem, 3.5vw, 2.25rem);
+      text-align: center;
+    }
+
+    .closed-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--tint-selected);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      margin-bottom: 0.9rem;
+    }
+
     .q-block {
       background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
       border: 1px solid var(--gray-border);
@@ -524,6 +546,21 @@
       <div id="pane-survey">
         <div class="card-surface p-3 p-sm-4 p-md-5">
           <div id="alertArea" class="mb-3"></div>
+
+          <div id="closedNotice" class="closed-box d-none">
+            <div class="closed-icon-wrap" aria-hidden="true">
+              <i class="bi bi-lock-fill"></i>
+            </div>
+            <h2 class="h5 fw-bold mb-2" style="color:var(--primary-dark)">ปิดรับคำตอบแล้ว</h2>
+            <p class="text-secondary mb-4">
+              ระบบได้ปิดรับคำตอบแบบสอบถามความต้องการเรียนต่อ ชั้น ม.3 ปีการศึกษา 2569 เรียบร้อยแล้ว ขอบคุณสำหรับความร่วมมือค่ะ
+            </p>
+            <button type="button" class="btn btn-primary icon-action-btn px-4 py-2" onclick="openPasscodeModal()">
+              <i class="bi bi-bar-chart-line-fill"></i>
+              <span>เจ้าหน้าที่เข้าดูรายงานสรุปผล</span>
+            </button>
+          </div>
+
           <form id="surveyForm" class="d-grid gap-3 gap-md-4">
             <div class="q-block">
               <label class="form-label fw-bold mb-2">1. ชั้นเรียนปัจจุบันของนักเรียน <span class="text-danger">*</span></label>
@@ -780,6 +817,7 @@
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoKgFV0ht8coW3cOnafCNYPJ6w30fHVF99kdtrGSNgMaazwnjbdJrtFoTTkVDTETc8/exec';
     const SUMMARY_PASSCODE = 'phiman2569';
+    const IS_SURVEY_OPEN = false; // เปลี่ยนเป็น true เมื่อต้องการเปิดรับคำตอบอีกครั้ง
 
     const CLASSROOMS = ['ม.3/1','ม.3/2','ม.3/3','ม.3/4','ม.3/5','ม.3/6','ม.3/7','ม.3/8','ม.3/9'];
     const DOMICILES = ['เมืองสตูล','ควนโดน','ควนกาหลง','ท่าแพ','ละงู','ทุ่งหว้า','มะนัง','นอกจังหวัดสตูล'];
@@ -825,6 +863,14 @@
     let isSubmittingForm = false;
     const passcodeModal = new bootstrap.Modal(document.getElementById('passcodeModal'));
     const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+
+    function applySurveyOpenState() {
+      const formEl = document.getElementById('surveyForm');
+      const closedEl = document.getElementById('closedNotice');
+      if (!formEl || !closedEl) return;
+      formEl.classList.toggle('d-none', !IS_SURVEY_OPEN);
+      closedEl.classList.toggle('d-none', IS_SURVEY_OPEN);
+    }
 
     function isEarlyEndPlan(val) {
       return EARLY_END_VALUES.includes(val);
@@ -895,6 +941,7 @@
       document.getElementById('pane-summary').classList.add('d-none');
       document.getElementById('pane-responses').classList.add('d-none');
       document.getElementById('pane-survey').classList.remove('d-none');
+      applySurveyOpenState();
     }
 
     function renderRadios(containerId, name, items, colClass, isRequired, valueMapper) {
@@ -995,6 +1042,11 @@
 
     document.getElementById('surveyForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!IS_SURVEY_OPEN) {
+        applySurveyOpenState();
+        showAlert('secondary', 'ปิดรับคำตอบแล้วค่ะ');
+        return;
+      }
       if (!GAS_WEB_APP_URL.startsWith('https://')) {
         showAlert('warning', 'กรุณาตั้งค่า GAS_WEB_APP_URL ก่อนใช้งาน');
         return;
@@ -1342,6 +1394,8 @@
       }[c]));
     }
     function escapeAttr(s) { return escapeHtml(s); }
+
+    applySurveyOpenState();
 
     window.addEventListener('beforeprint', () => {
       Object.values(charts).forEach(ch => {
