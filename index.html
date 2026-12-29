@@ -640,6 +640,20 @@
           </div>
         </div>
 
+        <!-- เปิด–ปิดรับคำตอบจากหน้าเจ้าหน้าที่ -->
+        <div class="card-surface p-3 p-md-4 mb-4">
+          <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+            <div>
+              <div class="fw-bold" style="color:var(--primary-dark)">สถานะการรับคำตอบแบบสอบถาม</div>
+              <div class="small text-muted" id="surveyStatusText">กำลังตรวจสอบสถานะ...</div>
+            </div>
+            <button type="button" class="btn btn-outline-primary icon-action-btn" id="toggleSurveyOpenBtn" onclick="toggleSurveyOpenStatus()">
+              <i class="bi bi-door-closed" id="toggleSurveyOpenIcon"></i>
+              <span id="toggleSurveyOpenLabel">ปิดรับคำตอบ</span>
+            </button>
+          </div>
+        </div>
+
         <!-- ตารางสรุปความต้องการเรียนต่อทั้งหมด (ไม่แยกห้องเรียน) -->
         <div class="summary-q-card p-3 p-md-4 mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -813,7 +827,8 @@
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoKgFV0ht8coW3cOnafCNYPJ6w30fHVF99kdtrGSNgMaazwnjbdJrtFoTTkVDTETc8/exec';
     const SUMMARY_PASSCODE = 'phiman2569';
-    const IS_SURVEY_OPEN = false; // เปลี่ยนเป็น true เมื่อต้องการเปิดรับคำตอบอีกครั้ง
+    let isSurveyOpen = true;
+    let isTogglingStatus = false;
 
     const CLASSROOMS = ['ม.3/1','ม.3/2','ม.3/3','ม.3/4','ม.3/5','ม.3/6','ม.3/7','ม.3/8','ม.3/9'];
     const DOMICILES = ['เมืองสตูล','ควนโดน','ควนกาหลง','ท่าแพ','ละงู','ทุ่งหว้า','มะนัง','นอกจังหวัดสตูล'];
@@ -863,9 +878,72 @@
     function applySurveyOpenState() {
       const formEl = document.getElementById('surveyForm');
       const closedEl = document.getElementById('closedNotice');
-      if (!formEl || !closedEl) return;
-      formEl.classList.toggle('d-none', !IS_SURVEY_OPEN);
-      closedEl.classList.toggle('d-none', IS_SURVEY_OPEN);
+      const statusText = document.getElementById('surveyStatusText');
+      const btn = document.getElementById('toggleSurveyOpenBtn');
+      const icon = document.getElementById('toggleSurveyOpenIcon');
+      const label = document.getElementById('toggleSurveyOpenLabel');
+
+      if (formEl && closedEl) {
+        formEl.classList.toggle('d-none', !isSurveyOpen);
+        closedEl.classList.toggle('d-none', isSurveyOpen);
+      }
+      if (statusText) {
+        statusText.textContent = isSurveyOpen
+          ? 'สถานะปัจจุบัน: เปิดรับคำตอบ'
+          : 'สถานะปัจจุบัน: ปิดรับคำตอบแล้ว';
+      }
+      if (btn && icon && label) {
+        btn.classList.toggle('btn-outline-danger', isSurveyOpen);
+        btn.classList.toggle('btn-outline-primary', !isSurveyOpen);
+        icon.className = isSurveyOpen ? 'bi bi-door-closed' : 'bi bi-door-open';
+        label.textContent = isSurveyOpen ? 'ปิดรับคำตอบ' : 'เปิดรับคำตอบ';
+      }
+    }
+
+    async function syncSurveyStatusOnLoad() {
+      if (!GAS_WEB_APP_URL.startsWith('https://')) {
+        applySurveyOpenState();
+        return;
+      }
+      try {
+        const res = await fetch(GAS_WEB_APP_URL);
+        const data = await res.json();
+        if (data && typeof data.isOpen === 'boolean') {
+          isSurveyOpen = data.isOpen;
+        }
+      } catch (_) {}
+      applySurveyOpenState();
+    }
+
+    async function toggleSurveyOpenStatus() {
+      if (!isStaffUnlocked || isTogglingStatus || !GAS_WEB_APP_URL.startsWith('https://')) return;
+      const nextState = !isSurveyOpen;
+      const btn = document.getElementById('toggleSurveyOpenBtn');
+      const label = document.getElementById('toggleSurveyOpenLabel');
+      isTogglingStatus = true;
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = 'กำลังอัปเดต...';
+
+      try {
+        await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'setStatus',
+            passcode: SUMMARY_PASSCODE,
+            isOpen: nextState
+          })
+        });
+        isSurveyOpen = nextState;
+        applySurveyOpenState();
+      } catch (err) {
+        alert('เปลี่ยนสถานะไม่สำเร็จ: ' + err.message);
+        applySurveyOpenState();
+      } finally {
+        isTogglingStatus = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
     function isEarlyEndPlan(val) {
@@ -1038,7 +1116,7 @@
 
     document.getElementById('surveyForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!IS_SURVEY_OPEN) {
+      if (!isSurveyOpen) {
         applySurveyOpenState();
         showAlert('secondary', 'ปิดรับคำตอบแล้วค่ะ');
         return;
@@ -1289,6 +1367,11 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.message || 'โหลดข้อมูลไม่สำเร็จ');
 
+        if (typeof data.isOpen === 'boolean') {
+          isSurveyOpen = data.isOpen;
+          applySurveyOpenState();
+        }
+
         const total = Number(data.total || 0);
         document.getElementById('totalCount').textContent = total.toLocaleString('th-TH');
         document.getElementById('lastUpdated').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
@@ -1391,7 +1474,7 @@
     }
     function escapeAttr(s) { return escapeHtml(s); }
 
-    applySurveyOpenState();
+    syncSurveyStatusOnLoad();
 
     window.addEventListener('beforeprint', () => {
       Object.values(charts).forEach(ch => {
