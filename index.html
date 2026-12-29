@@ -547,6 +547,12 @@
         <div class="card-surface p-3 p-sm-4 p-md-5">
           <div id="alertArea" class="mb-3"></div>
 
+          <div id="checkingNotice" class="closed-box">
+            <div class="spinner-border mb-3" style="color:var(--primary)" role="status" aria-hidden="true"></div>
+            <h2 class="h6 fw-bold mb-1" style="color:var(--primary-dark)">กำลังตรวจสอบสถานะแบบสอบถาม...</h2>
+            <p class="text-secondary small mb-0">กรุณารอสักครู่</p>
+          </div>
+
           <div id="closedNotice" class="closed-box d-none">
             <div class="closed-icon-wrap" aria-hidden="true">
               <i class="bi bi-lock-fill"></i>
@@ -557,7 +563,7 @@
             </p>
           </div>
 
-          <form id="surveyForm" class="d-grid gap-3 gap-md-4">
+          <form id="surveyForm" class="d-grid gap-3 gap-md-4 d-none">
             <div class="q-block">
               <label class="form-label fw-bold mb-2">1. ชั้นเรียนปัจจุบันของนักเรียน <span class="text-danger">*</span></label>
               <div class="row g-2" id="classroomGroup"></div>
@@ -827,7 +833,26 @@
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwoKgFV0ht8coW3cOnafCNYPJ6w30fHVF99kdtrGSNgMaazwnjbdJrtFoTTkVDTETc8/exec';
     const SUMMARY_PASSCODE = 'phiman2569';
-    let isSurveyOpen = true;
+    const STATUS_CACHE_KEY = 'phiman_survey_is_open';
+
+    function readCachedStatus() {
+      try {
+        const v = localStorage.getItem(STATUS_CACHE_KEY);
+        if (v === 'true') return true;
+        if (v === 'false') return false;
+      } catch (_) {}
+      return null;
+    }
+
+    function writeCachedStatus(val) {
+      try {
+        localStorage.setItem(STATUS_CACHE_KEY, val ? 'true' : 'false');
+      } catch (_) {}
+    }
+
+    const cachedStatus = readCachedStatus();
+    let isSurveyOpen = cachedStatus === null ? false : cachedStatus;
+    let hasConfirmedStatus = cachedStatus !== null;
     let isTogglingStatus = false;
 
     const CLASSROOMS = ['ม.3/1','ม.3/2','ม.3/3','ม.3/4','ม.3/5','ม.3/6','ม.3/7','ม.3/8','ม.3/9'];
@@ -875,7 +900,8 @@
     const passcodeModal = new bootstrap.Modal(document.getElementById('passcodeModal'));
     const successModal = new bootstrap.Modal(document.getElementById('successModal'));
 
-    function applySurveyOpenState() {
+    function applySurveyOpenState(isChecking = false) {
+      const checkingEl = document.getElementById('checkingNotice');
       const formEl = document.getElementById('surveyForm');
       const closedEl = document.getElementById('closedNotice');
       const statusText = document.getElementById('surveyStatusText');
@@ -883,10 +909,18 @@
       const icon = document.getElementById('toggleSurveyOpenIcon');
       const label = document.getElementById('toggleSurveyOpenLabel');
 
-      if (formEl && closedEl) {
-        formEl.classList.toggle('d-none', !isSurveyOpen);
-        closedEl.classList.toggle('d-none', isSurveyOpen);
+      if (checkingEl && formEl && closedEl) {
+        if (isChecking && !hasConfirmedStatus) {
+          checkingEl.classList.remove('d-none');
+          formEl.classList.add('d-none');
+          closedEl.classList.add('d-none');
+        } else {
+          checkingEl.classList.add('d-none');
+          formEl.classList.toggle('d-none', !isSurveyOpen);
+          closedEl.classList.toggle('d-none', isSurveyOpen);
+        }
       }
+
       if (statusText) {
         statusText.textContent = isSurveyOpen
           ? 'สถานะปัจจุบัน: เปิดรับคำตอบ'
@@ -901,8 +935,10 @@
     }
 
     async function syncSurveyStatusOnLoad() {
+      applySurveyOpenState(true);
       if (!GAS_WEB_APP_URL.startsWith('https://')) {
-        applySurveyOpenState();
+        hasConfirmedStatus = true;
+        applySurveyOpenState(false);
         return;
       }
       try {
@@ -910,9 +946,13 @@
         const data = await res.json();
         if (data && typeof data.isOpen === 'boolean') {
           isSurveyOpen = data.isOpen;
+          hasConfirmedStatus = true;
+          writeCachedStatus(isSurveyOpen);
         }
-      } catch (_) {}
-      applySurveyOpenState();
+      } catch (_) {
+        hasConfirmedStatus = true;
+      }
+      applySurveyOpenState(false);
     }
 
     async function toggleSurveyOpenStatus() {
@@ -936,10 +976,12 @@
           })
         });
         isSurveyOpen = nextState;
-        applySurveyOpenState();
+        hasConfirmedStatus = true;
+        writeCachedStatus(isSurveyOpen);
+        applySurveyOpenState(false);
       } catch (err) {
         alert('เปลี่ยนสถานะไม่สำเร็จ: ' + err.message);
-        applySurveyOpenState();
+        applySurveyOpenState(false);
       } finally {
         isTogglingStatus = false;
         if (btn) btn.disabled = false;
@@ -1015,7 +1057,7 @@
       document.getElementById('pane-summary').classList.add('d-none');
       document.getElementById('pane-responses').classList.add('d-none');
       document.getElementById('pane-survey').classList.remove('d-none');
-      applySurveyOpenState();
+      applySurveyOpenState(false);
     }
 
     function renderRadios(containerId, name, items, colClass, isRequired, valueMapper) {
@@ -1117,7 +1159,7 @@
     document.getElementById('surveyForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!isSurveyOpen) {
-        applySurveyOpenState();
+        applySurveyOpenState(false);
         showAlert('secondary', 'ปิดรับคำตอบแล้วค่ะ');
         return;
       }
@@ -1369,7 +1411,9 @@
 
         if (typeof data.isOpen === 'boolean') {
           isSurveyOpen = data.isOpen;
-          applySurveyOpenState();
+          hasConfirmedStatus = true;
+          writeCachedStatus(isSurveyOpen);
+          applySurveyOpenState(false);
         }
 
         const total = Number(data.total || 0);
